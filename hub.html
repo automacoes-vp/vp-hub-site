@@ -209,6 +209,8 @@ th:last-child,td:last-child{padding-right:0}
 .reg tbody tr:hover td{background:var(--painel)}
 .reg .r-o{display:flex;gap:10px;align-items:flex-start}
 .reg .r-o .g{margin-top:5px}
+.tag-usu{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;
+  line-height:18px;background:#FFF1DC;color:#7A4100;vertical-align:1px;white-space:nowrap}
 .r-mob{display:none}
 
 /* detalhe */
@@ -596,6 +598,11 @@ function gerar() {
   }
   if (CENARIO !== "normal") {
     const s8 = SISTEMAS.find((x) => x.id === "SIS-008");
+    const s31 = SISTEMAS.find((x) => x.id === "SIS-031"), s15 = SISTEMAS.find((x) => x.id === "SIS-015");
+    ev.push(evento(s31, s31.maquinas[1], new Date(AGORA - 50 * MIN), "relato", "atencao", "A extração das coletas terminou mas o card de reversas ficou vazio, e ontem tinha várias.",
+      "A extração das coletas terminou mas o card de reversas ficou vazio, e ontem tinha várias.\n— tela Coletas · polo MCZ", "ssw", "ana.teste"));
+    ev.push(evento(s15, s15.maquinas[0], new Date(AGORA - 2.2 * H), "relato", "atencao", "Cliquei em Entrar no SSW e a janela não abriu.",
+      "Cliquei em Entrar no SSW e a janela não abriu.\n— tela Monitor", "nav", "carlos.teste"));
     ev.push(evento(s8, s8.maquinas[0], new Date(AGORA - 30 * MIN), "login", "atencao", "login no SSW: bloqueado", "o SSW respondeu: «Usuário bloqueado. Procure o administrador do sistema.»", "login", "marcos.teste"));
   }
   const lista = ev.sort((a, b) => a.quando - b.quando);
@@ -661,7 +668,10 @@ const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
 const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
 const pelo = (s) => (s.art === "a" ? "pela " : "pelo ") + s.nome;
 const oA = (s) => (s.art === "a" ? "a " : "o ") + s.nome;
-const problema = (e) => e.tipo === "erro" || e.tipo === "aviso" || (e.tipo === "login" && e.nivel !== "info");
+const problema = (e) => e.tipo === "erro" || e.tipo === "aviso" || e.tipo === "relato" || (e.tipo === "login" && e.nivel !== "info");
+/* relato = a pessoa apertou "Relatar problema" no sistema (02/12/2026): entra como aviso, com a marca */
+const TAG_USU = `<span class="tag-usu">enviado pelo usuário</span>`;
+const rotTipo = (e) => e.tipo === "erro" ? "Erro: " : e.tipo === "relato" ? "Relato do usuário: " : "Aviso: ";
 
 /* marcas de situação: quadrado cheio, hachurado ou vazio (a forma muda, não só a cor); currentColor */
 /* marcas de situação: o mesmo ícone colorido do placar (vermelho !, laranja ▲, azul ✓, cinza tracejado) */
@@ -782,7 +792,9 @@ function listaMaq(maq) {
   return [...porVer].map(([v, ms]) => `${juntaE(ms.map((m) => quem(USU[m], m)))} na ${esc(v)}`).join("; ");
 }
 const FAZER_GERAL = "Abrir o detalhe técnico e mandar para a manutenção se continuar repetindo.";
-const fazerDe = (s, t) => { const c = s.erros.find((x) => x.t === t); return c ? c.f : /bloqueado/.test(t) ? FAZER_LOGIN.bloqueado : /login no SSW: falhou/.test(t) ? FAZER_LOGIN.falhou : FAZER_GERAL; };
+const FAZER_RELATO = "Falar com quem relatou para entender o caso e ver os erros da mesma máquina perto desse horário.";
+const ehRelato = (s, t) => IDX[s.id].ev.some((e) => e.tipo === "relato" && e.titulo === t);
+const fazerDe = (s, t) => { const c = s.erros.find((x) => x.t === t); return c ? c.f : ehRelato(s, t) ? FAZER_RELATO : /bloqueado/.test(t) ? FAZER_LOGIN.bloqueado : /login no SSW: falhou/.test(t) ? FAZER_LOGIN.falhou : FAZER_GERAL; };
 
 /* ações de um sistema: o que aconteceu, onde, desde quando e o que fazer */
 function acoesDe(s) {
@@ -927,7 +939,7 @@ function home() {
         <thead><tr><th>Hora</th><th>Ocorrência</th><th>Sistema</th><th>Usuário</th><th>Versão</th><th class="num">Vezes</th></tr></thead>
         <tbody>${reg.map(({ e, n }) => `<tr data-href="#${e.sistema}">
           <td class="r-q nw">${rel(e.quando)}</td>
-          <td><span class="r-o">${G(kEv(e))}<span><span class="sr">${e.tipo === "erro" ? "Erro: " : "Aviso: "}</span>${esc(e.titulo)}</span></span></td>
+          <td><span class="r-o">${G(kEv(e))}<span><span class="sr">${rotTipo(e)}</span>${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}</span></span></td>
           <td class="r-s"><a href="#${e.sistema}">${esc(nomeDe(e.sistema))}</a></td>
           <td class="r-m">${nomeUsu(e.usuario, e.maquina) ? `<b>${esc(nomeUsu(e.usuario, e.maquina))}</b><br>` : ""}<span class="mono quieto">${esc(e.maquina)}</span></td><td class="r-v mono">${esc(e.versao)}</td>
           <td class="r-n num">${n}×</td>
@@ -979,9 +991,10 @@ function detalhe(s) {
       <div class="bloco-cab"><h2 id="te">Problemas agrupados por título</h2><span class="rot">${plural(probs.length, "registro", "registros")} ${P.janela}</span></div>
       ${grupos.length ? `<div class="grupos">${grupos.map((g) => {
         const ult = g.ev[g.ev.length - 1], pri = g.ev[0];
-        return `<details><summary>${G(kG(g), 12)}<h3><span class="sr">${kG(g) === "ruim" ? "Erro: " : "Aviso: "}</span>${esc(g.t)}</h3><span class="rot">${g.ev.length}× · desde ${curto(pri.quando)}<span class="seta"></span></span></summary>
-          <div class="corpo"><div><span class="rot">Detalhe técnico</span><pre>${esc(ult.detalhe || "(sem detalhe)")}</pre>
-            <p class="tx2">${listaMaq(g.maq)} · última ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""}</p></div>
+        const rl = ult.tipo === "relato";
+        return `<details><summary>${G(kG(g), 12)}<h3><span class="sr">${kG(g) === "ruim" ? "Erro: " : rotTipo(ult)}</span>${esc(g.t)}${rl ? TAG_USU : ""}</h3><span class="rot">${g.ev.length}× · desde ${curto(pri.quando)}<span class="seta"></span></span></summary>
+          <div class="corpo"><div><span class="rot">${rl ? "O que a pessoa escreveu" : "Detalhe técnico"}</span><pre>${esc(ult.detalhe || "(sem detalhe)")}</pre>
+            <p class="tx2">${rl ? `${quem(ult.usuario, ult.maquina)} na ${esc(ult.versao)}` : listaMaq(g.maq)} · ${rl ? "enviado" : "última"} ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""}</p></div>
             <div><span class="rot">O que fazer</span><p class="fz" style="margin-top:8px">${esc(fazerDe(s, g.t))}</p></div></div></details>`;
       }).join("")}</div>` : `<div class="grupos"><p class="vazio">Nenhum problema ${P.janela}.</p></div>`}
     </section>
