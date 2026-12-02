@@ -1,0 +1,1022 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hub dos Sistemas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Hub dos Sistemas — estrutura do layout "Swiss Ink" (Stitch) com o acabamento do "Auralis":
+   - preto significa problema: o painel escuro só existe quando há sistema fora do normal;
+   - marca de situação = quadrado cheio (fora do normal), hachurado (atenção), vazio (normal), sempre com texto;
+   - laranja só nas barras acima do dobro do normal; azul só em links e foco sobre o claro;
+   - fundo off-white quente, cartões brancos com borda finíssima e cantos grandes, sem sombra; muito respiro. */
+:root{
+  --f:"Geist","Segoe UI",system-ui,sans-serif;
+  --fm:"Geist Mono",ui-monospace,Consolas,monospace;
+  --canvas:#F7F7F5;--painel:#F1F0ED;--cartao:#FCFCFB;--borda:#E7E7E4;--borda2:#D6D5D1;
+  --tinta:#111111;--tinta2:#5C5C5C;--tinta3:#6B6B6B;
+  --escuro:#111111;--escuro2:#1A1A1A;--escuro-borda:#2A2A2A;--escuro-tx2:#A3A3A3;
+  --alerta:#EE8600;--link:#003E83;
+  --r-xl:28px;--r-lg:24px;--r-md:16px;--r-sm:10px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--canvas);color:var(--tinta);font:400 16px/1.5 var(--f);font-feature-settings:"tnum" 1}
+h1,h2,h3,h4,p{margin:0;font-weight:inherit}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nw{white-space:nowrap}
+/* rótulo: caixa alta espaçada (Auralis) */
+.rot{font:600 12px/1.3 var(--f);letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3)}
+.mono{font-family:var(--fm);font-size:.9em;letter-spacing:.01em}
+.tx2{color:var(--tinta2)}
+.g{flex:none;vertical-align:-1px}
+
+/* campo escuro (só quando há problema) */
+.escuro{--tinta:#FFFFFF;--tinta2:#B5B5B5;--tinta3:#A3A3A3;--borda:#2A2A2A;--borda2:#3A3A3A;--link:#FFFFFF;color:#fff}
+.escuro :focus-visible{outline-color:#fff}
+.escuro .btn{background:#fff;color:#111;border-color:#fff}
+
+/* topo */
+.topo{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:20px 0}
+.marca-nome{font-size:17px;font-weight:600;letter-spacing:-.01em;margin-right:auto}
+.marca-nome a{color:inherit}
+.leitura{color:var(--tinta3)}
+.btn{min-height:44px;padding:0 20px;border:1px solid var(--tinta);border-radius:999px;background:var(--tinta);color:var(--canvas);cursor:pointer;font-size:14px;font-weight:500;transition:opacity .12s ease-out}
+.btn:hover{opacity:.85}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.contorno{background:transparent;color:var(--tinta);border-color:var(--borda2)}
+.btn.contorno:hover{opacity:1;border-color:var(--tinta)}
+
+/* manchete */
+.hero{padding:56px 0 64px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;align-items:end}
+.manchete{display:flex;align-items:baseline;gap:24px;margin-top:16px;font-weight:600;letter-spacing:-.04em}
+.monumento{font-size:clamp(72px,14vw,200px);line-height:.82;letter-spacing:-.06em}
+.tit{font-size:clamp(36px,5.6vw,80px);line-height:1;text-wrap:balance}
+.hero-p{font-size:18px;line-height:1.6;letter-spacing:-.01em;color:var(--tinta2);max-width:46ch}
+.hero-p b{color:var(--tinta);font-weight:500}
+.placar{margin-top:28px;padding-top:20px;border-top:1px solid var(--borda)}
+.quadros{display:flex;gap:6px;margin-bottom:12px}
+
+/* painel escuro do "Resolver agora": montado sobre o fundo, cantos grandes */
+.painel-escuro{background:var(--escuro);border-radius:var(--r-xl);padding:40px;margin-bottom:24px}
+.barra-per{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:20px;border-bottom:1px solid var(--borda)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--painel)}
+.escuro .seg{background:var(--escuro2)}
+.seg button{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:13px;font-weight:500;color:var(--tinta2)}
+.seg button:hover{color:var(--tinta)}
+.seg button[aria-pressed="true"]{background:var(--cartao);color:#111;box-shadow:0 0 0 1px var(--borda)}
+.escuro .seg button[aria-pressed="true"]{background:#fff;box-shadow:none}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--tinta3);font-size:13px}
+.legenda span{display:inline-flex;align-items:center;gap:8px}
+.lg-b{display:inline-block;width:10px;height:10px;border:1px solid currentColor;border-radius:2px}
+.lg-b.alto{background:var(--alerta);border-color:var(--alerta)}
+.lg-n{display:inline-block;width:18px;border-top:1.5px dashed currentColor}
+.secao-tit{display:flex;align-items:baseline;gap:12px;margin:40px 0 0}
+
+.incidente{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:32px;padding:32px 0;border-bottom:1px solid var(--borda)}
+.incidente:first-of-type{margin-top:16px;border-top:1px solid var(--borda)}
+.incidente:last-child{border-bottom:0;padding-bottom:0}
+.inc-esq{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--painel);font:600 12px/1 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta);white-space:nowrap}
+.escuro .chip{background:var(--escuro2)}
+.inc-nome{margin-top:14px;font-size:36px;font-weight:600;line-height:1.05;letter-spacing:-.03em}
+.metrica b{display:block;font-size:64px;font-weight:600;line-height:1;letter-spacing:-.05em}
+.metrica span{display:block;margin-top:8px;font-size:14px;color:var(--tinta3)}
+.inc-graf{display:flex;flex-direction:column;justify-content:flex-end;padding-left:32px;border-left:1px solid var(--borda)}
+.inc-dir{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.inc-oque{font-size:17px;line-height:1.5;letter-spacing:-.01em}
+.inc-oque .mono{color:var(--tinta3)}
+/* o que fazer: o cartão mais claro dentro do escuro */
+.fazer{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:var(--r-lg);background:var(--cartao);color:#111}
+.fazer .rot{color:#6B6B6B}
+.fazer p{font-size:20px;font-weight:500;line-height:1.35;letter-spacing:-.02em;text-wrap:pretty}
+.fazer a{display:inline-flex;align-items:center;min-height:44px;margin:-8px 0 -12px;color:#003E83;font-size:14px;font-weight:500}
+
+/* gráfico de barras (HTML: nada distorce) */
+.graf{position:relative;padding-left:28px}
+.barras{position:relative;display:flex;align-items:flex-end;gap:4px;height:var(--h,150px);border-bottom:1px solid var(--tinta3)}
+.grade{position:absolute;left:-28px;right:0;border-top:1px solid var(--borda);pointer-events:none}
+.grade span{position:absolute;left:0;top:-8px;font:400 12px/1 var(--fm);color:var(--tinta3)}
+.col{position:relative;display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;height:100%}
+.col i{display:block;width:100%;max-width:var(--bw,16px);border:1px solid var(--tinta);border-bottom:0;border-radius:3px 3px 0 0}
+.col i.alto{background:var(--alerta);border-color:var(--alerta)}
+.col em{font:500 12px/1 var(--fm);font-style:normal;color:var(--alerta);margin-bottom:5px}
+.claro-campo .col em{color:var(--tinta)}
+.col:hover i{opacity:.7}
+.barras svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.eixo{display:flex;justify-content:space-between;margin-top:8px;font:400 12px/1 var(--fm);color:var(--tinta3);text-transform:uppercase}
+
+/* área clara */
+main{padding-bottom:48px}
+.bloco{margin-top:72px}
+.bloco:first-child{margin-top:56px}
+.bloco-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:24px}
+.bloco-cab h2{font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.03em}
+.grade-at{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:24px}
+.cartao-at{display:flex;flex-direction:column;gap:16px;padding:28px;border:1px solid var(--borda);border-radius:var(--r-lg);background:var(--cartao);color:var(--tinta);transition:background-color .1s ease-out,color .1s ease-out,border-color .1s ease-out}
+.cartao-at:hover{text-decoration:none;background:var(--escuro);border-color:var(--escuro);color:#fff;--tinta2:#B5B5B5;--tinta3:#A3A3A3}
+.cartao-at h3{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.cartao-at .o{font-size:16px;line-height:1.5}
+.cartao-at .o .tx2{font-size:14px}
+.cartao-at .f{margin-top:auto;padding-top:16px;border-top:1px solid var(--borda);font-size:14px;font-weight:500;line-height:1.45}
+.cartao-at:hover .f{border-color:#2A2A2A}
+.cartao-at .f b{font-weight:600}
+.cartao-at .f+.o{margin-top:8px}
+
+.lista{border:1px solid var(--borda);border-radius:var(--r-lg);background:var(--cartao);overflow:hidden}
+.linha-ok{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr) minmax(0,3fr);gap:16px;align-items:center;min-height:64px;padding:16px 28px;color:var(--tinta);transition:background-color .1s ease-out}
+.linha-ok+.linha-ok{border-top:1px solid var(--borda)}
+.linha-ok:hover{text-decoration:none;background:var(--painel)}
+.linha-ok .n{display:flex;align-items:center;gap:10px;font-weight:500}
+.linha-ok .d{font-size:14px;color:var(--tinta2)}
+.linha-ok .v{text-align:right}
+
+/* recolhíveis */
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+.seta::after{content:"";display:inline-block;width:7px;height:7px;margin-left:10px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-3px) rotate(45deg);transition:transform .15s ease-out}
+details[open]>summary .seta::after{transform:translateY(1px) rotate(-135deg)}
+.ultimos{border:1px solid var(--borda);border-radius:var(--r-lg);background:var(--cartao)}
+.ultimos>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;padding:20px 28px}
+.ultimos>summary h2{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.ultimos[open]>summary{border-bottom:1px solid var(--borda)}
+.ultimos .tab-wrap{padding:8px 28px 16px}
+
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{padding:12px 16px 12px 0;border-bottom:1px solid var(--borda);text-align:left;font:600 12px/1.3 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta3);white-space:nowrap}
+td{padding:14px 16px 14px 0;border-bottom:1px solid var(--borda);font-size:14px;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th:last-child,td:last-child{padding-right:0}
+.num{text-align:right}
+.reg tbody tr{cursor:pointer}
+.reg tbody tr:hover td{background:var(--painel)}
+.reg .r-o{display:flex;gap:10px;align-items:flex-start}
+.reg .r-o .g{margin-top:5px}
+.r-mob{display:none}
+
+/* detalhe */
+.det-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
+.det-nome{margin-top:20px;font-size:clamp(44px,7vw,96px);font-weight:600;line-height:.95;letter-spacing:-.05em}
+.det-met{text-align:right}
+.det-met b{display:block;font-size:clamp(48px,6vw,80px);font-weight:600;line-height:1;letter-spacing:-.05em}
+.det-met span{display:block;margin-top:8px;font-size:14px;color:var(--tinta3)}
+.passos{margin-top:40px;padding:32px;border-radius:var(--r-lg);background:var(--cartao);color:#111;--tinta:#111;--tinta2:#5C5C5C;--tinta3:#6B6B6B;--borda:#E7E7E4;--link:#003E83}
+.passos-cab{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;padding-bottom:20px;border-bottom:1px solid var(--borda)}
+.passos-cab h2{font-size:26px;font-weight:600;letter-spacing:-.03em}
+.passos ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px;margin:0;padding:24px 0 0;list-style:none}
+.passos li{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:2px solid #111}
+.passos li.at{border-top-color:var(--borda2)}
+.passos .p-f{font-size:17px;font-weight:500;line-height:1.4;letter-spacing:-.01em}
+.passos .p-o{font-size:14px;color:var(--tinta2)}
+.cab-dir{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.cartao{padding:32px;border:1px solid var(--borda);border-radius:var(--r-lg);background:var(--cartao)}
+.cartao .barras{--h:220px;--bw:24px}
+.pico{margin-top:6px}
+.tab-hora{margin-top:20px}
+.tab-hora>summary{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--borda2);border-radius:999px;font-size:14px;font-weight:500}
+.tab-hora>summary:hover{border-color:var(--tinta)}
+.tab-hora table{margin-top:16px;max-width:480px}
+.grupos{border:1px solid var(--borda);border-radius:var(--r-lg);background:var(--cartao);overflow:hidden}
+.grupos details+details{border-top:1px solid var(--borda)}
+.grupos summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;min-height:72px;padding:18px 28px}
+.grupos summary:hover{background:var(--painel)}
+.grupos summary h3{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.grupos summary .rot{white-space:nowrap}
+.grupos .corpo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:0 28px 24px;padding:24px;border-radius:var(--r-md);background:var(--painel)}
+.grupos pre{margin:8px 0 10px;font:13px/1.6 var(--fm);white-space:pre-wrap;word-break:break-word}
+.grupos .corpo p{font-size:14px;line-height:1.5}
+.grupos .fz{font-size:15px;font-weight:500;line-height:1.45}
+.maq{table-layout:fixed}
+.maq td{overflow-wrap:anywhere}
+.maq tr.critica td{background:var(--escuro);color:#fff;border-bottom-color:var(--escuro)}
+.maq tr.critica td:first-child{border-radius:10px 0 0 10px;padding-left:14px}
+.maq tr.critica td:last-child{border-radius:0 10px 10px 0;padding-right:14px}
+.maq td:first-child,.maq th:first-child{padding-left:14px}
+.maq td:last-child,.maq th:last-child{padding-right:14px}
+.maq .quieto{color:var(--tinta3)}
+.mais>summary{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding-left:14px;color:var(--link);font-size:14px;font-weight:500}
+.logins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.logins div{padding:24px;border:1px solid var(--borda);border-radius:var(--r-lg);background:var(--cartao)}
+.logins div.forte{background:var(--escuro);border-color:var(--escuro);color:#fff;--tinta3:#A3A3A3}
+.logins b{display:block;font-size:56px;font-weight:600;line-height:1;letter-spacing:-.05em}
+.logins .rot{display:block;margin-top:12px}
+.vazio{padding:20px 28px;color:var(--tinta2)}
+.dica{position:absolute;z-index:5;padding:8px 12px;border-radius:10px;background:#111;color:#fff;font:500 12px/1.2 var(--fm);white-space:nowrap;pointer-events:none;transform:translate(-50%,-115%);opacity:0}
+
+/* estados da leitura */
+.falha{background:var(--cartao);border-bottom:1px solid var(--borda)}
+.falha .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-top:18px;padding-bottom:18px}
+.falha p{font-size:17px;font-weight:500;letter-spacing:-.01em}
+.velho .col i.alto{background:#9A9A9A;border-color:#9A9A9A}
+.velho .col em{color:#9A9A9A}
+.atualizando{opacity:.5;pointer-events:none;transition:opacity .15s ease-out}
+.esq{border-radius:var(--r-lg);background:var(--painel)}
+.escuro .esq{background:var(--escuro2)}
+
+.rodape{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;padding:32px 0 56px;border-top:1px solid var(--borda);color:var(--tinta3);font-size:13px}
+.rodape details{max-width:640px}
+.rodape summary{display:inline-flex;align-items:center;min-height:36px;color:var(--tinta2);font-weight:500}
+.rodape p{margin-top:8px;line-height:1.6}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.demo label{display:inline-flex;align-items:center;gap:8px}
+.demo select{min-height:36px;padding:0 10px;border:1px solid var(--borda2);border-radius:var(--r-sm);background:var(--cartao)}
+
+@media (max-width:1024px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  .incidente{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+  .inc-dir{grid-column:1/-1}
+  .linha-ok{grid-template-columns:minmax(0,1fr) auto}
+  .linha-ok .d{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .topo{padding:16px 0}
+  .leitura{order:3;flex:1 0 100%}
+  .hero{padding:32px 0 40px}
+  .manchete{gap:14px}
+  .hero-p{font-size:16px}
+  .painel-escuro{margin:0 -8px 16px;padding:24px 20px;border-radius:var(--r-lg)}
+  .incidente{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 0}
+  .inc-esq{flex-direction:row;align-items:flex-start;justify-content:space-between}
+  .inc-nome{font-size:28px}
+  .metrica{text-align:right}
+  .metrica b{font-size:44px}
+  .metrica span{font-size:12px;max-width:16ch;margin-left:auto}
+  .inc-graf{padding-left:0;border-left:0}
+  .inc-graf .barras{--h:110px}
+  .fazer{padding:20px}
+  .fazer p{font-size:17px}
+  .bloco{margin-top:48px}
+  .bloco:first-child{margin-top:40px}
+  .bloco-cab h2{font-size:26px}
+  .cartao-at{padding:22px}
+  .cartao-at h3{font-size:21px}
+  .linha-ok{grid-template-columns:minmax(0,1fr);gap:4px;padding:14px 20px}
+  .linha-ok .d{grid-row:auto}
+  .linha-ok .v{text-align:left}
+  .ultimos>summary,.ultimos .tab-wrap{padding-left:20px;padding-right:20px}
+  .ultimos>summary{flex-direction:column;align-items:flex-start;gap:8px}
+  .reg thead{display:none}
+  .reg,.reg tbody{display:block}
+  .reg tr{display:flex;flex-wrap:wrap;gap:2px 8px;padding:14px 0;border-bottom:1px solid var(--borda)}
+  .reg tr:last-child{border-bottom:0}
+  .reg td{display:block;padding:0;border:0}
+  .reg .r-o{order:1;flex:1 1 0;min-width:0}
+  .reg .r-q{order:2;font-size:12px;color:var(--tinta3)}
+  .reg .r-s,.reg .r-m,.reg .r-v,.reg .r-n{display:none}
+  .reg .r-mob{display:block;order:3;flex:1 0 100%;padding-left:20px;font-size:13px;color:var(--tinta2)}
+  .det-met{text-align:left}
+  .passos{margin:32px -8px 0;padding:22px 20px}
+  .cartao{padding:20px}
+  .cartao .barras{--h:170px;--bw:14px;gap:2px}
+  .eixo span:nth-child(2),.eixo span:nth-child(4){display:none}
+  .grupos summary{grid-template-columns:auto minmax(0,1fr);padding:16px 20px}
+  .grupos summary .rot{grid-column:2}
+  .grupos .corpo{grid-template-columns:minmax(0,1fr);margin:0 12px 16px;padding:18px}
+  .logins{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .logins div{padding:18px}
+  .logins b{font-size:40px}
+  .rodape{flex-direction:column}
+}
+/* visão geral em cartões: tudo de uma vez */
+.hero.compacto{padding:40px 0 32px}
+.hero.compacto .hero-grid{align-items:end}
+.hero.compacto .monumento{font-size:clamp(56px,8vw,112px)}
+.hero.compacto .tit{font-size:clamp(30px,4.2vw,56px)}
+.hero.compacto .hero-p{margin-top:16px;max-width:60ch}
+.hero.compacto .placar{margin-top:0;padding-top:0;border-top:0;justify-self:end;text-align:right}
+.hero.compacto .quadros{justify-content:flex-end}
+.ferramentas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 0;border-top:1px solid var(--borda);border-bottom:1px solid var(--borda)}
+.ferramentas .legenda{margin-right:auto}
+.grupo{margin-top:36px}
+.grupo>h2{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.grupo>h2 .rot{margin-left:4px}
+.grade-dest{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.grade-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px}
+.cd{display:flex;flex-direction:column;gap:18px;padding:28px;border-radius:var(--r-lg);background:var(--escuro);color:#fff}
+.cd:hover{text-decoration:none;background:#1C1C1C}
+.cd-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.cd-cab h3{font-size:28px;font-weight:600;line-height:1.1;letter-spacing:-.03em}
+.cd-num{display:flex;align-items:center;gap:16px}
+.cd-num b{font-size:56px;font-weight:600;line-height:1;letter-spacing:-.05em}
+.cd-num span{font-size:14px;line-height:1.4;color:var(--tinta3)}
+.cd .barras{--h:96px}
+.cd .fazer{gap:8px;padding:20px 22px}
+.cd .fazer p{font-size:19px}
+.cd-por{font-size:13px;line-height:1.45;color:#5C5C5C}
+.cd .abrir{margin-top:auto;font-size:14px;font-weight:500}
+.cd:hover .abrir{text-decoration:underline;text-underline-offset:3px}
+.cm{display:flex;flex-direction:column;gap:14px;padding:22px 24px;border:1px solid var(--borda);border-radius:var(--r-lg);background:var(--cartao);color:var(--tinta);transition:border-color .1s ease-out}
+.cm:hover{text-decoration:none;border-color:var(--tinta)}
+.cm-cab{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.cm-cab .rot{white-space:nowrap}
+.cm-cab h3{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.cm-corpo{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:16px;align-items:end}
+.cm-acao{display:flex;gap:8px;font-size:16px;font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.seta-txt{flex:none}
+.cm-por{margin-top:4px;font-size:13px;line-height:1.45;color:var(--tinta2)}
+.cm-por+.cm-acao{margin-top:12px}
+.cm.ok .cm-por{margin-top:0;font-size:14px}
+.cm.sem{border-style:dashed;border-color:var(--borda2);background:transparent}
+.cm.sem .cm-cab h3{color:var(--tinta2)}
+.cm.sem .cm-por{margin-top:0;font-size:14px}
+.cm .barras{--h:44px;gap:1px}
+.cm .graf{padding-left:0}
+.cm .barras .grade{display:none}
+@media (max-width:1024px){.hero.compacto .placar{justify-self:start;text-align:left}.hero.compacto .quadros{justify-content:flex-start}}
+@media (max-width:640px){
+  .cd{padding:22px 20px;gap:16px}
+  .cd-cab h3{font-size:24px}
+  .cd-num b{font-size:44px}
+  .cd .barras{--h:80px}
+  .cd .fazer p{font-size:17px}
+  .cm{padding:18px 20px}
+  .cm-corpo{grid-template-columns:minmax(0,1fr) 96px}
+  .ferramentas{gap:10px 16px}
+}
+/* configurar leitura */
+.cfg{display:grid;gap:16px;max-width:560px;margin-top:28px}
+.cfg label{display:grid;gap:6px;font-size:14px;font-weight:500}
+.cfg input{min-height:44px;padding:0 14px;border:1px solid var(--borda2);border-radius:var(--r-sm);background:var(--cartao);font:inherit;font-weight:400}
+.cfg input:focus-visible{outline:2px solid var(--link);outline-offset:1px}
+.cfg-erro{min-height:1.2em;color:#9A1C1C;font-size:14px}
+.cfg-bt{display:flex;flex-wrap:wrap;gap:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="falha" id="faixaFalha" hidden></div>
+<div id="topoEscuro">
+  <div class="wrap">
+    <header class="topo" id="topo">
+      <span class="marca-nome" id="marcaNome">Hub dos Sistemas</span>
+      <span class="rot leitura" id="leitura" aria-live="polite">—</span>
+      <button class="btn" id="atualizar" type="button">Atualizar</button>
+    </header>
+    <div id="heroCorpo" tabindex="-1"></div>
+  </div>
+</div>
+<main id="conteudo"><div class="wrap" id="tela" tabindex="-1"></div></main>
+<footer class="wrap">
+  <div class="rodape">
+    <details>
+      <summary>Como a situação é calculada<span class="seta"></span></summary>
+      <p><b>Fora do normal</b>: nas últimas 3 horas houve ao menos 3 problemas e mais que o triplo do normal para esse horário (média dos mesmos horários nos últimos 14 dias). <b>Atenção</b>: máquina abrindo versão antiga, usuário bloqueado no SSW ou problemas nas 24 h acima de 1,5× o normal. <b>Normal</b>: nenhum dos dois. <b>Sem sinal</b>: nenhum evento do sistema nos últimos 30 dias (ainda não tem o vp_log, ou parou de enviar); não conta como normal. Problema = erro, aviso ou login no SSW que falhou ou foi bloqueado.</p>
+    </details>
+    <div class="demo"><button type="button" class="btn contorno" id="configurar">Configurar leitura</button></div>
+    <div class="demo" id="demo" hidden>
+      <span class="rot">Dados de exemplo</span>
+      <label>leitura <select id="sim"><option value="dados">com dados</option><option value="lendo">lendo</option><option value="vazio">sem dados</option><option value="falha">falha na leitura</option></select></label>
+      <label>cenário <select id="cenario"><option value="agora">com problemas</option><option value="atencao">só atenção</option><option value="normal">tudo normal</option></select></label>
+    </div>
+  </div>
+</footer>
+<div class="dica" id="dica" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================================================
+   Hub dos Sistemas. Lê os EVENTOS que o vp_log de cada sistema envia ao formulário, pelo App da Web do
+   criar_form_logs.gs (doGet com a chave): {quando, sistema, versao, maquina, usuario, tipo, nivel,
+   titulo, detalhe, id_evento}. Tudo na tela é calculado a partir deles.
+   A chave NÃO fica neste arquivo. Aberto do disco, link e chave são digitados uma vez em "Configurar
+   leitura" e ficam só no navegador de quem usa (localStorage). Publicado no Vercel (PELO_SERVIDOR), quem
+   lê é a api/eventos.js, com a chave guardada lá. Sem configuração, dá para ver com dados de exemplo.
+   ============================================================================================ */
+const CFG_CHAVE = "hub-dos-sistemas-leitura", RELEITURA_MIN = 2;
+// App da Web do projeto "VP · Hub de logs". Não é segredo: sem a chave ele só responde "chave inválida".
+const URL_PADRAO = "https://script.google.com/macros/s/AKfycbzotau2iRKWXUFKsYfTbqjqdOxKVBz68Sbcvyt4VSUbFB8EoigPR5wb-7S8keEeAItC/exec";
+const PELO_SERVIDOR = false;
+// ^ o build.mjs (Vercel) troca para true: a leitura passa por /api/eventos e o navegador nunca vê a chave
+let MODO = "real";                     // "real" · "exemplo" · "config"
+let JA_LEU = false, ERRO = "";         // para o aviso de quando nem a primeira leitura deu certo
+let AGORA = new Date();
+let FALHOU_EM = null;                  // hora da última tentativa que falhou
+const MIN = 60e3, H = 60 * MIN, D = 24 * H;
+
+const SISTEMAS = [
+  { id: "SIS-031", nome: "Monitor ACO", area: "ACO", atual: "5.0 (25/11)", taxa: .045,
+    maquinas: [["PC-ACO-01", "5.0 (25/11)"], ["PC-ACO-02", "5.0 (25/11)"], ["PC-ACO-03", "5.0 (25/11)"], ["PC-ACO-04", "5.0 (23/11)"], ["PC-ACO-05", "5.0 (25/11)"], ["PC-ACO-06", "5.0 (25/11)"]],
+    erros: [
+      { id: "nav", t: "O navegador do robô não abriu", cat: "nav", tipo: "erro", so: true, d: "acesso: abrindo o navegador do robô…\nlaunch_persistent_context: Timeout 180000ms exceeded\nWindows (evento 3033): chrome_elf.dll recusado", f: "Reinstalar com a build de 25/11 da pasta INSTALADOR: a build anterior da 5.0 tem esse erro." },
+      { t: "A sessão do SSW venceu no meio da extração", cat: "login", tipo: "aviso", p: 3, d: "extração 455: o SSW mostrou a tela de login\nLOGIN NECESSÁRIO — a pessoa entra pelo Monitor", f: "Esperado de um dia para o outro: entrar de novo pelo Monitor." },
+      { t: "A fila 156 do SSW demorou mais que o normal", cat: "ext", tipo: "aviso", p: 2, d: "fila 156: 14 trabalhos na frente · esperou 3 min 40 s", f: "Lentidão do SSW. Só agir se repetir no mesmo dia." },
+      { t: "Erro numa rota do servidor: /api/refresh", cat: "app", tipo: "erro", p: 1, d: "Traceback (most recent call last):\n  File \"server_aco.py\", line 1744, in refresh\nKeyError: 'polo'", f: "Mandar o diagnóstico para a manutenção." }] },
+  { id: "SIS-015", nome: "Monitor CRC", area: "CRC", atual: "5.1", taxa: .05,
+    maquinas: [["PC-CRC-01", "5.1"], ["PC-CRC-02", "5.1"], ["PC-CRC-03", "5.0"], ["PC-CRC-04", "5.1"], ["PC-CRC-05", "5.1"], ["PC-CRC-06", "5.1"], ["PC-CRC-07", "5.1"], ["PC-CRC-08", "5.1"], ["PC-CRC-09", "5.0"], ["PC-CRC-10", "5.1"], ["PC-CRC-11", "5.1"], ["PC-CRC-12", "4.11", 4], ["PC-CRC-13", "5.1"], ["PC-CRC-14", "5.1"]],
+    erros: [
+      { id: "nav", t: "A janela “Entrar no SSW” não carregou", cat: "nav", tipo: "erro", so: true, d: "Ah, não! Algo deu errado ao exibir esta página.\nCódigo de erro: STATUS_INVALID_IMAGE_HASH", f: "Instalar a 5.1 nessas máquinas: a 5.0 tem esse erro e a 5.1 corrige." },
+      { t: "Refresh 102: nenhum arquivo baixado", cat: "ext", tipo: "erro", p: 3, d: "fase: seleção do cliente · o SSW não listou o CNPJ •••\n(últimas linhas do robô)", f: "Conferir o cadastro do cliente no SSW. Se repetir em vários clientes, avisar a manutenção." },
+      { t: "A conferência da sessão do SSW não concluiu", cat: "login", tipo: "aviso", p: 2, d: "ao abrir o Monitor · o SSW não respondeu em 75 s (último passo: menu)", f: "SSW lento ou fora. Clicar em Tentar de novo." },
+      { t: "Vigia dos pré-agendados (101) falhou", cat: "ext", tipo: "erro", p: 1, d: "consulta 101: tempo esgotado na nota •••", f: "Acompanhar. O vigia tenta de novo em 30 min." }] },
+  { id: "SIS-005", nome: "Armazenagem", art: "a", area: "Cobrança", atual: "3.0.1", taxa: .03,
+    maquinas: [["PC-COB-01", "3.0.1"], ["PC-COB-02", "3.0.1"], ["PC-COB-03", "3.0"], ["PC-COB-04", "3.0.1"]],
+    erros: [
+      { t: "A fila da tela 31 demorou mais de 12 s", cat: "ext", tipo: "aviso", p: 4, d: "tela 31: fila ssw1440 não abriu em 12 s\nnova tentativa… ok em 19 s", f: "Lentidão do SSW. Só agir se repetir no mesmo dia." },
+      { t: "Cliente sem tabela contratual na 423", cat: "ext", tipo: "aviso", p: 2, d: "tela 423: cliente ••• sem tabela vigente", f: "Cadastro na 423. A cobrança desse cliente fica de fora até corrigir." }] },
+  { id: "SIS-008", nome: "Inadimplência", art: "a", area: "Financeiro", atual: "2.5", taxa: .015,
+    maquinas: [["PC-FIN-02", "2.5"], ["PC-FIN-03", "2.5"], ["PC-FIN-04", "2.5"]],
+    erros: [
+      { t: "Atualizar SSW: o relatório 441 veio vazio", cat: "ext", tipo: "erro", p: 2, d: "atualizar: relatório 441 sem linhas · fila ssw1440", f: "Tentar de novo. Se repetir, conferir a fila do SSW." },
+      { t: "Extrato do banco não reconhecido", cat: "app", tipo: "aviso", p: 1, d: "conciliação: PDF sem a tabela de lançamentos (layout novo?)", f: "Mandar o PDF para a manutenção." }] },
+  { id: "SIS-001", nome: "Pagamento de Parceiros", area: "Financeiro", atual: "v10.1", taxa: .008,
+    maquinas: [["PC-FIN-05", "v10"], ["PC-FIN-06", "v10.1"]],
+    erros: [{ t: "A tela 455 demorou para exportar", cat: "ext", tipo: "aviso", p: 1, d: "455: exportação passou de 90 s", f: "Lentidão do SSW. Só agir se repetir." }] },
+  { id: "SIS-003", nome: "Pagamento de Agregados", area: "Financeiro", atual: "pacote 25/11", taxa: .006,
+    maquinas: [["PC-FIN-07", "pacote 25/11"], ["PC-FIN-08", "pacote 25/11"]],
+    erros: [{ t: "Planilha de adicionais aberta em outra máquina", cat: "app", tipo: "aviso", p: 1, d: "Excel: arquivo bloqueado para edição por •••", f: "Fechar a planilha na outra máquina e repetir." }] },
+  { id: "SIS-011", nome: "Conversor Kalunga", area: "Faturamento", atual: "2.2", taxa: .004,
+    maquinas: [["PC-FAT-01", "2.2"], ["PC-FAT-02", "2.2"]],
+    erros: [{ t: "Fatura não localizada na 457", cat: "ext", tipo: "aviso", p: 1, d: "457: fatura ••• sem “Situação atual”", f: "Conferir o número da fatura no CSV." }] }
+];
+// mesma lista de categorias do vp_log.py (ext = nome antigo de "ssw", usado nos dados de exemplo)
+const CATS = { nav: "navegador do robô", login: "sessão e login", ssw: "telas e extrações do SSW", ext: "telas e extrações do SSW",
+  entrada: "arquivo trazido pela pessoa", arquivo: "planilha, pasta ou permissão", email: "e-mail", rede: "internet",
+  instalacao: "instalação e versão", app: "programa", dados: "dados salvos no navegador", outro: "outro" };
+const USUARIOS = ["ana***", "car***", "jul***", "mar***", "pau***", "rit***", "tha***", "bru***"];
+const FAZER_LOGIN = { bloqueado: "Problema de cadastro no SSW: pedir o desbloqueio ao TI.", falhou: "Pedir à pessoa que tente de novo; se repetir, ver o diagnóstico." };
+const FAZER_VERSAO = "Reinstalar com o instalador atual, que está na pasta do time. Versão antiga não recebe as correções.";
+
+/* ---------------------------------------------------------------- dados de exemplo (sementes fixas) */
+let CENARIO = "agora";
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gerar() {
+  const r = rng(20261201), ev = [];
+  const pois = (l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; };
+  const escolhe = (a) => a[Math.floor(r() * a.length)];
+  const inicio = new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate()).getTime() - 89 * D;
+  for (const s of SISTEMAS) {
+    const pool = s.erros.filter((e) => !e.so), pesos = pool.map((e) => e.p || 1), soma = pesos.reduce((a, b) => a + b, 0);
+    const pegaErro = () => { let x = r() * soma; for (let i = 0; i < pool.length; i++) { x -= pesos[i]; if (x <= 0) return pool[i]; } return pool[0]; };
+    for (let t = inicio; t < AGORA.getTime(); t += H) {
+      const d = new Date(t), util = d.getDay() > 0 && d.getDay() < 6 && d.getHours() >= 8 && d.getHours() < 18;
+      const n = pois(s.taxa * (util ? 1 : .08));
+      for (let k = 0; k < n; k++) {
+        const e = pegaErro(), m = escolhe(s.maquinas), q = new Date(t + r() * H);
+        if (q < AGORA) ev.push(evento(s, m, q, e.tipo, e.tipo === "erro" ? "erro" : "atencao", e.t, e.d, e.cat, escolhe(USUARIOS)));
+      }
+    }
+    // aberturas e logins: dias úteis dos últimos 30 dias (no cenário "tudo normal", todas na versão atual)
+    for (let dd = 29; dd >= 0; dd--) {
+      const dia = new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() - dd);
+      if (dia.getDay() === 0 || dia.getDay() === 6) continue;
+      s.maquinas.forEach((m0, i) => {
+        const m = CENARIO === "normal" ? [m0[0], s.atual] : m0;
+        if (m0[2] && dd < m0[2]) return;                    // máquina parada há m[2] dias
+        if (r() > .9) return;
+        const q = new Date(dia.getTime() + (7 * 60 + 40 + r() * 80) * MIN);
+        if (q >= AGORA) return;
+        const u = USUARIOS[(i + s.id.length) % USUARIOS.length];
+        ev.push(evento(s, m, q, "abertura", "info", "abriu a versão " + m[1], "", null, u));
+        const x = r(), ql = new Date(q.getTime() + 2 * MIN);
+        if (ql >= AGORA) return;
+        if (x < .85) ev.push(evento(s, m, ql, "login", "info", "login no SSW: ok", "", "login", u));
+        else if (x < .89) ev.push(evento(s, m, ql, "login", "info", "login no SSW: cancelado", "a janela do SSW foi fechada antes do login", "login", u));
+        else if (x < .9 && CENARIO !== "normal") ev.push(evento(s, m, ql, "login", "atencao", "login no SSW: falhou", "a janela do SSW fechou (sem resposta)", "login", u));
+      });
+    }
+  }
+  // o que está acontecendo agora
+  const inc = (sid, maq, desdeH, cadaMin) => {
+    const s = SISTEMAS.find((x) => x.id === sid), m = s.maquinas.find((x) => x[0] === maq), e = s.erros.find((x) => x.id === "nav");
+    for (let t = AGORA - desdeH * H; t < AGORA; t += cadaMin * MIN) ev.push(evento(s, m, new Date(t), "erro", "erro", e.t, e.d, e.cat, "jul***"));
+  };
+  if (CENARIO === "agora") {
+    inc("SIS-031", "PC-ACO-04", 2.6, 26);
+    inc("SIS-015", "PC-CRC-09", 4.8, 31);
+    inc("SIS-015", "PC-CRC-03", 3.1, 44);
+  }
+  if (CENARIO !== "normal") {
+    const s8 = SISTEMAS.find((x) => x.id === "SIS-008");
+    ev.push(evento(s8, s8.maquinas[0], new Date(AGORA - 30 * MIN), "login", "atencao", "login no SSW: bloqueado", "o SSW respondeu: «Usuário bloqueado. Procure o administrador do sistema.»", "login", "mar***"));
+  }
+  const lista = ev.sort((a, b) => a.quando - b.quando);
+  // no cenário "tudo normal" as últimas 24 h ficam limpas
+  return CENARIO === "normal" ? lista.filter((e) => !problema(e) || e.quando < AGORA - D) : lista;
+}
+let _id = 0;
+function evento(s, m, quando, tipo, nivel, titulo, detalhe, cat, usuario) {
+  return { quando, sistema: s.id, versao: m[1], maquina: m[0], usuario, tipo, nivel, titulo, detalhe, cat, id_evento: "ex" + (++_id) };
+}
+
+/* ---------------------------------------------------------------- leitura (trocar pelo formulário real) */
+function lerConfig() { try { const c = JSON.parse(localStorage.getItem(CFG_CHAVE) || "null"); return c && c.url && c.chave ? c : null; } catch (e) { return null; } }
+function salvarConfig(c) { try { localStorage.setItem(CFG_CHAVE, JSON.stringify(c)); return true; } catch (e) { return false; } }
+async function carregar() {
+  if (MODO === "exemplo") { AGORA = new Date(2026, 11, 1, 9, 42, 0); return gerar(); }
+  let url = "/api/eventos";
+  if (!PELO_SERVIDOR) {
+    const cfg = lerConfig();
+    if (!cfg) throw new Error("sem configuração");
+    url = cfg.url + (cfg.url.includes("?") ? "&" : "?") + "chave=" + encodeURIComponent(cfg.chave) + "&dias=30";
+  }
+  const ctl = new AbortController(), prazo = setTimeout(() => ctl.abort(), 30000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: "no-store" });
+    if (PELO_SERVIDOR && r.status === 401) throw new Error("a sua entrada no Vercel venceu: recarregue a página");
+    if (!r.ok) {
+      const detalhe = PELO_SERVIDOR ? await r.json().then((x) => x.erro, () => "") : "";
+      throw new Error(detalhe || (PELO_SERVIDOR ? "o servidor do hub" : "o App da Web") + " respondeu " + r.status);
+    }
+    const j = await r.json();
+    if (j.erro) throw new Error(j.erro);
+    AGORA = new Date();
+    // uma linha com repeticoes = N conta como N ocorrências (o vp_log junta as repetições de 10 min)
+    const out = [];
+    for (const e of (j.eventos || [])) {
+      const ev = { ...e, quando: new Date(e.quando), cat: e.categoria || e.cat || "" };
+      if (isNaN(ev.quando) || ev.quando > new Date(+AGORA + 5 * MIN)) continue;
+      const rep = Math.min(500, Math.max(1, parseInt(e.repeticoes, 10) || 1));
+      for (let i = 0; i < rep; i++) out.push(ev);
+    }
+    return out.sort((a, b) => a.quando - b.quando);
+  } finally { clearTimeout(prazo); }
+}
+
+/* ---------------------------------------------------------------- utilidades */
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const n1 = (x) => x.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const hh = (d) => String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+const ddmm = (d) => String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+const HOJE = () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate());
+function rel(d) {
+  const m = Math.round((AGORA - d) / MIN);
+  if (m < 1) return "agora";
+  if (m < 60) return "há " + m + " min";
+  if (d >= HOJE()) return m < 360 ? "há " + Math.floor(m / 60) + " h" : "hoje " + hh(d);
+  if (d >= HOJE() - D) return "ontem " + hh(d);
+  return ddmm(d) + " " + hh(d);
+}
+const curto = (d) => d >= HOJE() ? hh(d) : d >= HOJE() - D ? "ontem " + hh(d) : ddmm(d) + " " + hh(d);
+const juntaE = (a) => a.length > 1 ? a.slice(0, -1).join(", ") + " e " + a[a.length - 1] : (a[0] || "");
+const plural = (n, um, varios) => n + " " + (n === 1 ? um : varios);
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : s;
+const pelo = (s) => (s.art === "a" ? "pela " : "pelo ") + s.nome;
+const oA = (s) => (s.art === "a" ? "a " : "o ") + s.nome;
+const problema = (e) => e.tipo === "erro" || e.tipo === "aviso" || (e.tipo === "login" && e.nivel !== "info");
+
+/* marcas de situação: quadrado cheio, hachurado ou vazio (a forma muda, não só a cor); currentColor */
+function G(k, px = 10) {
+  const sw = px >= 16 ? 1.5 : 1;
+  if (k === "ruim") return `<svg class="g" width="${px}" height="${px}" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="1.2" fill="currentColor"/></svg>`;
+  const caixa = `<rect x=".5" y=".5" width="9" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="${sw}" vector-effect="non-scaling-stroke"/>`;
+  if (k === "ok") return `<svg class="g" width="${px}" height="${px}" viewBox="0 0 10 10" aria-hidden="true">${caixa}</svg>`;
+  if (k === "sem") return `<svg class="g" width="${px}" height="${px}" viewBox="0 0 10 10" aria-hidden="true">${caixa.replace("vector-effect", `stroke-dasharray="${px >= 16 ? "3.2 2.8" : "2 1.8"}" vector-effect`)}</svg>`;
+  return `<svg class="g" width="${px}" height="${px}" viewBox="0 0 10 10" aria-hidden="true">${caixa}<path d="M-1 3L3-1M-1 7L7-1M-1 11L11-1M3 11L11 3M7 11L11 7" stroke="currentColor" stroke-width="${sw}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+const ROT = { ok: "Normal", at: "Atenção", ruim: "Fora do normal", sem: "Sem sinal" };
+
+/* ---------------------------------------------------------------- cálculo */
+let EVENTOS = [], IDX = {}, PER = "24h", SIM = "dados", LIDO = AGORA;
+const PERIODOS = {
+  "24h": { nome: "24 h", unid: "hora", janela: "nas últimas 24 h", n: 24, tam: H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), AGORA.getHours() + 1), ref: [...Array(14)].map((_, k) => (k + 1) * D), base: "média do mesmo horário nos últimos 14 dias", rot: (a) => String(a.getHours()).padStart(2, "0") + "h" },
+  "7d": { nome: "7 dias", unid: "período de 6 h", janela: "nos últimos 7 dias", n: 28, tam: 6 * H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), Math.ceil((AGORA.getHours() + 1) / 6) * 6), ref: [7, 14, 21, 28].map((k) => k * D), base: "média do mesmo dia e horário nas 4 semanas anteriores", rot: (a) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][a.getDay()] + " " + String(a.getHours()).padStart(2, "0") + "h" },
+  "30d": { nome: "30 dias", unid: "dia", janela: "nos últimos 30 dias", n: 30, tam: D, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() + 1), ref: [35, 42, 49, 56].map((k) => k * D), base: "média do mesmo dia da semana, de 5 a 8 semanas antes", rot: (a) => ddmm(a) }
+};
+function indexa() {
+  IDX = {};
+  for (const s of SISTEMAS) IDX[s.id] = { prob: [], ev: [] };
+  for (const e of EVENTOS) { const i = IDX[e.sistema]; if (!i) continue; i.ev.push(e); if (problema(e)) i.prob.push(e.quando.getTime()); }
+}
+function lb(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
+const conta = (sid, a, b) => { const p = IDX[sid].prob; return lb(p, b) - lb(p, a); };
+const normalDe = (sid, a, b, refs) => refs.reduce((t, o) => t + conta(sid, a - o, b - o), 0) / refs.length;
+function serie(sid, per) {
+  const P = PERIODOS[per], fim = P.fim().getTime(), out = [];
+  for (let i = 0; i < P.n; i++) {
+    const a = fim - (P.n - i) * P.tam, b = a + P.tam;
+    out.push({ a: new Date(a), b: new Date(b), n: conta(sid, a, Math.min(b, AGORA.getTime() + 1)), normal: normalDe(sid, a, b, P.ref) });
+  }
+  return out;
+}
+const alto = (p) => p.n > 2 * p.normal + 1;
+const DIAS14 = [...Array(14)].map((_, k) => (k + 1) * D);
+function situacao(s) {
+  // sem sinal: nenhum evento deste sistema no que o App da Web devolve (30 dias). Não é "normal": o hub não sabe nada dele.
+  if (MODO !== "exemplo" && !IDX[s.id].ev.length) return { r3: 0, n3: 0, r24: 0, n24: 0, velhas: 0, k: "sem", porque: "nenhum evento nos últimos 30 dias" };
+  const t = AGORA.getTime(), r3 = conta(s.id, t - 3 * H, t + 1), n3 = normalDe(s.id, t - 3 * H, t, DIAS14);
+  const r24 = conta(s.id, t - D, t + 1), n24 = normalDe(s.id, t - D, t, DIAS14);
+  const velhas = maquinas(s).filter((m) => m.velha && m.ativa30);
+  const bloq = IDX[s.id].ev.filter((e) => e.tipo === "login" && /bloqueado/.test(e.titulo) && e.quando > t - D);
+  const base = { r3, n3, r24, n24, velhas: velhas.length };
+  if (r3 >= 3 && r3 >= 3 * n3 + 2) return { ...base, k: "ruim", porque: `${r3} problemas nas últimas 3 h; o normal é ${n1(n3)}` };
+  const motivos = [];
+  if (bloq.length) motivos.push("usuário bloqueado no SSW");
+  if (velhas.length) motivos.push(`${plural(velhas.length, "máquina", "máquinas")} para reinstalar`);
+  if (r24 > 1.5 * n24 + 2) motivos.push(`${r24} problemas em 24 h; o normal é ${n1(n24)}`);
+  if (motivos.length) return { ...base, k: "at", porque: motivos.join(" · ") };
+  return { ...base, k: "ok", porque: r24 ? `${plural(r24, "problema", "problemas")} em 24 h, dentro do normal` : "nenhum problema em 24 h" };
+}
+function maquinas(s) {
+  const ult = {};
+  const vistas = new Set();
+  for (const e of IDX[s.id].ev) { vistas.add(e.maquina); if (e.tipo === "abertura") ult[e.maquina] = e; }
+  // as máquinas são as que aparecem nos eventos (no modo exemplo, também as do catálogo)
+  const nomes = MODO === "exemplo" ? s.maquinas.map(([m]) => m) : [...vistas].filter(Boolean);
+  return nomes.map((m) => {
+    const e = ult[m];
+    return { maquina: m, versao: e ? e.versao : "—", quando: e ? e.quando : null, velha: !!e && e.versao !== s.atual, ativa30: !!e && e.quando > AGORA - 30 * D };
+  }).sort((a, b) => (b.velha - a.velha) || ((b.quando || 0) - (a.quando || 0)));
+}
+function agrupa(evs) {
+  const m = new Map();
+  for (const e of evs) {
+    let g = m.get(e.titulo);
+    if (!g) m.set(e.titulo, g = { t: e.titulo, ev: [], maq: new Map() });
+    g.ev.push(e); g.maq.set(e.maquina, e.versao);
+  }
+  return [...m.values()].sort((a, b) => b.ev.length - a.ev.length || b.ev[b.ev.length - 1].quando - a.ev[a.ev.length - 1].quando);
+}
+function listaMaq(maq) {
+  const porVer = new Map();
+  for (const [m, v] of maq) { if (!porVer.has(v)) porVer.set(v, []); porVer.get(v).push(m); }
+  const vers = [...porVer.keys()];
+  if (maq.size > 4) return `${maq.size} máquinas, ${vers.length > 1 ? "versões " + esc(juntaE(vers)) : "versão " + esc(vers[0])}`;
+  return [...porVer].map(([v, ms]) => `${juntaE(ms.map((m) => `<span class="nw">${esc(m)}</span>`))} na ${esc(v)}`).join("; ");
+}
+const FAZER_GERAL = "Abrir o detalhe técnico e mandar para a manutenção se continuar repetindo.";
+const fazerDe = (s, t) => { const c = s.erros.find((x) => x.t === t); return c ? c.f : /bloqueado/.test(t) ? FAZER_LOGIN.bloqueado : /login no SSW: falhou/.test(t) ? FAZER_LOGIN.falhou : FAZER_GERAL; };
+
+/* ações de um sistema: o que aconteceu, onde, desde quando e o que fazer */
+function acoesDe(s) {
+  const t = AGORA.getTime(), out = [], st = situacao(s), ev24 = IDX[s.id].ev.filter((e) => problema(e) && e.quando > t - D);
+  if (st.k === "ruim") {
+    const g3 = agrupa(ev24.filter((e) => e.quando > t - 3 * H)), sel = g3.filter((g) => g.ev.length >= 2);
+    for (const g of (sel.length ? sel : g3.slice(0, 1))) {
+      const g24 = agrupa(ev24.filter((e) => e.titulo === g.t))[0];
+      out.push({ k: "ruim", h: g.t, fatos: `${plural(g24.ev.length, "vez", "vezes")} desde ${curto(g24.ev[0].quando)} · ${listaMaq(g24.maq)}`, fazer: fazerDe(s, g.t) });
+    }
+  } else if (st.r24 > 1.5 * st.n24 + 2) {
+    const g = agrupa(ev24)[0];
+    out.push({ k: "at", h: `${st.r24} problemas em 24 h; o normal é ${n1(st.n24)}`, fatos: `o mais comum: “${esc(g.t)}”, ${g.ev.length}×`, fazer: fazerDe(s, g.t) });
+  }
+  const bloq = ev24.filter((e) => e.tipo === "login" && /bloqueado/.test(e.titulo));
+  if (bloq.length) {
+    const b = bloq[bloq.length - 1];
+    out.push({ k: "at", h: "Usuário bloqueado no SSW", fatos: `${hh(b.quando)} · <span class="nw">${esc(b.maquina)}</span> · ${esc(b.usuario)}`, fazer: FAZER_LOGIN.bloqueado });
+  }
+  const velhas = maquinas(s).filter((m) => m.velha && m.ativa30);
+  if (velhas.length) out.push({ k: "at", h: `${plural(velhas.length, "máquina abre", "máquinas abrem")} uma versão antiga`,
+    fatos: `${velhas.map((m) => `<span class="nw">${esc(m.maquina)}</span> na ${esc(m.versao)}`).join(", ")} · a atual é ${esc(s.atual)}`, fazer: FAZER_VERSAO });
+  return out;
+}
+
+/* ---------------------------------------------------------------- gráfico de barras */
+function barras(pts, max, { id = "", titulo = true, valores = true, semNormal = false } = {}) {
+  const P = PERIODOS[PER], n = pts.length, yy = (v) => (100 - 100 * v / max).toFixed(2);
+  const cols = pts.map((p) => {
+    const h = (100 * p.n / max).toFixed(1), a = alto(p);
+    const t = titulo ? ` title="${esc(P.rot(p.a))} · ${plural(p.n, "problema", "problemas")} · normal ${n1(p.normal)}"` : "";
+    return `<span class="col"${t}>${a && valores ? `<em>${p.n}</em>` : ""}${p.n ? `<i class="${a ? "alto" : ""}" style="height:${h}%"></i>` : ""}</span>`;
+  }).join("");
+  const deg = semNormal ? "" : pts.map((p, i) => p.normal >= .25 ? `M${i},${yy(p.normal)}H${i + 1}` : "").join("");
+  const svg = deg ? `<svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${deg}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg>` : "";
+  const meio = Math.round(max / 2);
+  const grade = `<span class="grade" style="top:0"><span>${max}</span></span>${meio > 0 && meio < max ? `<span class="grade" style="top:${(100 - 100 * meio / max).toFixed(1)}%"><span>${meio}</span></span>` : ""}`;
+  return `<div class="barras"${id ? ` id="${id}"` : ' aria-hidden="true"'}>${grade}${cols}${svg}</div>`;
+}
+const segPer = () => `<div class="seg" role="group" aria-label="Período dos gráficos">${Object.keys(PERIODOS).map((k) => `<button type="button" data-per="${k}" aria-pressed="${k === PER}">${PERIODOS[k].nome}</button>`).join("")}</div>`;
+const legenda = () => `<div class="legenda"><span><i class="lg-b"></i>dentro do esperado</span><span><i class="lg-b alto"></i>acima de 2× o normal</span><span><i class="lg-n"></i>o normal</span></div>`;
+
+/* ---------------------------------------------------------------- telas */
+const $ = (id) => document.getElementById(id);
+const nomeDe = (id) => { const s = SISTEMAS.find((x) => x.id === id); return s ? s.nome : id; };   // sistema fora do catálogo aparece pelo código
+
+/* ação curta: o que a pessoa faz, em uma frase (é o primeiro texto que o olho encontra em cada cartão) */
+function acaoCurta(s, a) {
+  if (a.h === "Usuário bloqueado no SSW") return "Pedir o desbloqueio do usuário ao TI";
+  if (/versão antiga/.test(a.h)) {
+    const v = maquinas(s).filter((m) => m.velha && m.ativa30).map((m) => m.maquina);
+    return `Reinstalar ${juntaE(v)} com a versão ${s.atual}`;
+  }
+  return a.fazer.replace(/\.$/, "");
+}
+
+/* cartão escuro: sistema fora do normal (o que fazer em destaque, o motivo logo abaixo) */
+function cartaoDest(x, max) {
+  const s = x.s, st = x.st, t = AGORA.getTime(), P = PERIODOS[PER];
+  const ev24 = IDX[s.id].ev.filter((e) => problema(e) && e.quando > t - D);
+  const g = agrupa(ev24.filter((e) => e.quando > t - 3 * H))[0];
+  const g24 = agrupa(ev24.filter((e) => e.titulo === g.t))[0];
+  return `<a class="cd escuro" href="#${s.id}" aria-label="${esc(s.nome)}: fora do normal. O que fazer: ${esc(fazerDe(s, g.t))}">
+    <div class="cd-cab"><h3>${esc(s.nome)}</h3><span class="chip">${G("ruim")}Fora do normal</span></div>
+    <div class="cd-num"><b>${st.r3}</b><span>problemas nas últimas 3 h<br>o normal é ${n1(st.n3)}</span></div>
+    <div class="graf">${barras(x.pts, max)}<div class="eixo"><span>${esc(P.rot(x.pts[0].a))}</span><span>agora</span></div></div>
+    <div class="fazer"><span class="rot">O que fazer</span><p>${esc(fazerDe(s, g.t))}</p>
+      <span class="cd-por">${esc(g.t)} · ${g24.ev.length}× desde ${curto(g24.ev[0].quando)} · ${listaMaq(g24.maq)}</span></div>
+    <span class="abrir">Abrir ${esc(s.nome)} →</span>
+  </a>`;
+}
+/* cartão claro: atenção (a ação primeiro) ou normal */
+function cartaoMini(x) {
+  const s = x.s, st = x.st, max = Math.max(3, ...x.pts.map((p) => Math.max(p.n, p.normal)));
+  const corpo = st.k === "at"
+    ? acoesDe(s).map((a) => `<p class="cm-acao"><span class="seta-txt">→</span>${esc(acaoCurta(s, a))}</p><p class="cm-por">${esc(a.h)} · ${a.fatos}</p>`).join("")
+    : `<p class="cm-por">${esc(cap(st.porque))}</p>`;
+  return `<a class="cm ${st.k}" href="#${s.id}" aria-label="${esc(s.nome)}: ${ROT[st.k]}. ${esc(st.porque)}.">
+    <div class="cm-cab"><h3>${G(st.k, 12)}${esc(s.nome)}</h3><span class="rot">${esc(s.atual)}</span></div>
+    <div class="cm-corpo"><div>${corpo}</div>${barras(x.pts, max, { titulo: true, valores: false, semNormal: true })}</div>
+  </a>`;
+}
+
+/* cartão tracejado: sistema que ainda não envia log (o hub não sabe como está, então não mostra versão nem gráfico) */
+function cartaoSem(x) {
+  const s = x.s;
+  return `<a class="cm sem" href="#${s.id}" aria-label="${esc(s.nome)}: sem sinal. ${esc(cap(x.st.porque))}.">
+    <div class="cm-cab"><h3>${G("sem", 12)}${esc(s.nome)}</h3><span class="rot">${esc(s.area)}</span></div>
+    <p class="cm-por">${esc(cap(x.st.porque))}</p>
+  </a>`;
+}
+
+function home() {
+  const t = AGORA.getTime(), P = PERIODOS[PER];
+  const sis = SISTEMAS.map((s) => ({ s, st: situacao(s), pts: serie(s.id, PER) }));
+  const ruins = sis.filter((x) => x.st.k === "ruim").sort((a, b) => b.st.r3 - a.st.r3);
+  const ats = sis.filter((x) => x.st.k === "at").sort((a, b) => b.st.r24 - a.st.r24);
+  const oks = sis.filter((x) => x.st.k === "ok");
+  const sems = sis.filter((x) => x.st.k === "sem"), ativos = SISTEMAS.length - sems.length;
+  const max = Math.max(4, ...ruins.flatMap((x) => x.pts.map((p) => Math.max(p.n, p.normal))));
+
+  const falta = sems.length ? ` ${plural(sems.length, "sistema ainda não envia", "sistemas ainda não enviam")} log.` : "";
+  let p;
+  if (ruins.length) p = `<b>${juntaE(ruins.map((x) => esc(x.s.nome)))}.</b> Comece ${ruins.length > 1 ? "pelos cartões pretos" : "pelo cartão preto"}: ${ruins.length > 1 ? "cada um diz" : "ele diz"} o que fazer.${falta}`;
+  else if (ats.length) p = `Nenhum erro acima do normal. ${plural(ats.length, "sistema pede", "sistemas pedem")} atenção: a ação está em cada cartão.${falta}`;
+  else if (!ativos) p = `Nenhum dos ${SISTEMAS.length} sistemas enviou evento nos últimos 30 dias, então o hub não sabe como estão. Cada um aparece aqui quando as máquinas receberem a versão com o vp_log.`;
+  else if (sems.length) p = `${plural(ativos, "sistema que envia log está", "sistemas que enviam log estão")} na versão atual e sem erro acima do normal nas últimas 3 horas.${falta}`;
+  else p = `Todos os ${SISTEMAS.length} sistemas estão na versão atual e sem erro acima do normal nas últimas 3 horas.`;
+
+  const ordem = [...ruins, ...ats, ...oks, ...sems];
+  const resumo = `${ruins.length} fora do normal · ${ats.length} atenção · ${oks.length} ${oks.length === 1 ? "normal" : "normais"}${sems.length ? ` · ${sems.length} sem sinal` : ""}`;
+  const manchete = ativos
+    ? `<span class="monumento">${ruins.length}</span><span class="tit">${ruins.length === 1 ? "sistema" : "sistemas"} fora do normal</span>`
+    : `<span class="monumento">0</span><span class="tit">de ${SISTEMAS.length} sistemas enviam log</span>`;
+  const hero = `<section class="hero compacto" aria-labelledby="hresp"><div class="hero-grid">
+      <div><p class="rot">Situação às ${hh(LIDO)}</p>
+        <h1 class="manchete" id="hresp">${manchete}</h1>
+        <p class="hero-p">${p}</p></div>
+      <div class="placar"><div class="quadros" role="img" aria-label="Os ${SISTEMAS.length} sistemas: ${resumo}">${ordem.map((x) => G(x.st.k, 20)).join("")}</div><p class="rot">${resumo}</p></div>
+    </div></section>`;
+
+  // registro: problemas das 24 h, somando as repetições do mesmo problema na mesma máquina
+  const grp = new Map();
+  for (const e of EVENTOS) {
+    if (!problema(e) || e.quando < t - D) continue;
+    const c = e.sistema + "|" + e.titulo + "|" + e.maquina, g = grp.get(c);
+    if (g) { g.n++; g.e = e; } else grp.set(c, { e, n: 1 });
+  }
+  const reg = [...grp.values()].sort((a, b) => b.e.quando - a.e.quando).slice(0, 12);
+  const kEv = (e) => e.tipo === "erro" ? "ruim" : "at";
+  const grupo = (id, k, titulo, lista, html) => lista.length ? `<section class="grupo" aria-labelledby="${id}">
+      <h2 id="${id}">${G(k, 12)}${titulo}<span class="rot">${plural(lista.length, "sistema", "sistemas")}</span></h2>${html}</section>` : "";
+
+  const corpo = `${ativos ? `<div class="ferramentas"><span class="rot">Problemas por ${P.unid} ${P.janela}</span>${legenda()}${segPer()}</div>` : ""}
+    ${grupo("gr", "ruim", "Resolver agora", ruins, `<div class="grade-dest">${ruins.map((x) => cartaoDest(x, max)).join("")}</div>`)}
+    ${grupo("ga", "at", "Pedem atenção", ats, `<div class="grade-mini">${ats.map(cartaoMini).join("")}</div>`)}
+    ${grupo("go", "ok", oks.length === SISTEMAS.length ? "Todos os sistemas" : "Funcionando", oks, `<div class="grade-mini">${oks.map(cartaoMini).join("")}</div>`)}
+    ${grupo("gs", "sem", "Sem sinal", sems, `<div class="grade-mini">${sems.map(cartaoSem).join("")}</div>`)}
+    <section class="grupo"><details class="ultimos">
+      <summary><h2>Últimos problemas de todos os sistemas</h2><span class="rot nw">${reg.length ? `${plural(reg.length, "ocorrência", "ocorrências")} · 24 h` : "24 h"}<span class="seta"></span></span></summary>
+      ${reg.length ? `<div class="tab-wrap"><table class="reg">
+        <thead><tr><th>Hora</th><th>Ocorrência</th><th>Sistema</th><th>Máquina</th><th>Versão</th><th class="num">Vezes</th></tr></thead>
+        <tbody>${reg.map(({ e, n }) => `<tr data-href="#${e.sistema}">
+          <td class="r-q nw">${rel(e.quando)}</td>
+          <td><span class="r-o">${G(kEv(e))}<span><span class="sr">${e.tipo === "erro" ? "Erro: " : "Aviso: "}</span>${esc(e.titulo)}</span></span></td>
+          <td class="r-s"><a href="#${e.sistema}">${esc(nomeDe(e.sistema))}</a></td>
+          <td class="r-m mono">${esc(e.maquina)}</td><td class="r-v mono">${esc(e.versao)}</td>
+          <td class="r-n num">${n}×</td>
+          <td class="r-mob">${esc(nomeDe(e.sistema))} · <span class="mono">${esc(e.maquina)} · ${esc(e.versao)}</span>${n > 1 ? ` · <span class="nw">${n}× em 24 h</span>` : ""}</td></tr>`).join("")}</tbody>
+      </table></div>` : `<p class="vazio">Nenhum problema nas últimas 24 h.</p>`}
+    </details></section>`;
+  return { escuro: false, hero, corpo };
+}
+
+function detalhe(s) {
+  const st = situacao(s), P = PERIODOS[PER], pts = serie(s.id, PER), max = Math.max(4, ...pts.map((p) => Math.max(p.n, p.normal)));
+  if (st.k === "sem") return { escuro: false, corpo: "", voltar: true, hero: `<section class="hero" aria-labelledby="hdet">
+    <div><span class="chip">${G("sem")}${ROT.sem}</span><span class="rot" style="margin-left:12px">${esc(s.area)}</span>
+      <h1 class="det-nome" id="hdet">${esc(s.nome)}</h1>
+      <p class="hero-p" style="margin-top:20px">Nenhum evento deste sistema nos últimos 30 dias: o hub não sabe como ele está. Os dados aparecem aqui quando as máquinas receberem a versão com o vp_log.</p></div>
+  </section>` };
+  const ini = pts[0].a, evs = IDX[s.id].ev.filter((e) => e.quando >= ini && e.quando <= AGORA);
+  const probs = evs.filter(problema), acs = acoesDe(s), escuro = st.k === "ruim";
+  const ticks = [0, Math.round(pts.length / 4), Math.round(pts.length / 2), Math.round(3 * pts.length / 4), pts.length - 1].map((i) => P.rot(pts[i].a));
+  const pico = pts.reduce((a, b) => (b.n > a.n ? b : a), pts[0]);
+  const grupos = agrupa(probs).sort((a, b) => b.ev[b.ev.length - 1].quando - a.ev[a.ev.length - 1].quando);
+  const kG = (g) => g.ev.some((e) => e.tipo === "erro") ? "ruim" : "at";
+  const lg = evs.filter((e) => e.tipo === "login"), lc = (re) => lg.filter((e) => re.test(e.titulo)).length;
+  const maqs = maquinas(s), nVel = maqs.filter((m) => m.velha).length, nDia = maqs.filter((m) => !m.velha && m.quando).length;
+
+  const hero = `<section class="hero" aria-labelledby="hdet">
+    <div class="det-topo">
+      <div><span class="chip">${G(st.k)}${ROT[st.k]}</span><span class="rot" style="margin-left:12px">${esc(s.area)} · versão atual ${esc(s.atual)} · ${plural(maqs.length, "máquina", "máquinas")}</span>
+        <h1 class="det-nome" id="hdet">${esc(s.nome)}</h1></div>
+      <div class="det-met"><b>${st.r3}</b><span>problemas nas últimas 3 h · o normal é ${n1(st.n3)}</span></div>
+    </div>
+    ${acs.length ? `<section class="passos" aria-labelledby="tac"><div class="passos-cab"><h2 id="tac">O que fazer agora</h2><span class="rot">Ordem de resolução</span></div>
+      <ol>${acs.map((a, i) => `<li class="${a.k}"><span class="rot">${G(a.k)} Passo ${i + 1}</span><p class="p-f">${esc(a.fazer)}</p><p class="p-o">${esc(a.h)} · ${a.fatos}</p></li>`).join("")}</ol></section>` : ""}
+  </section>`;
+
+  const corpo = `<section class="bloco cartao claro-campo" aria-labelledby="tg">
+      <div class="bloco-cab" style="margin-bottom:28px"><div><h2 id="tg">Problemas por ${P.unid} ${P.janela}</h2>
+        <p class="rot pico">${pico.n ? `Pico: ${esc(P.rot(pico.a))} · ${plural(pico.n, "problema", "problemas")}${alto(pico) ? " · acima de 2× o normal" : ""}` : "Nenhum problema no período"}</p></div>
+        <div class="cab-dir">${segPer()}</div></div>
+      ${legenda()}
+      <div class="graf" style="margin-top:28px">${barras(pts, max, { id: "gg", titulo: false })}<div class="eixo">${ticks.map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>
+      <details class="tab-hora"><summary>Tabela por ${P.unid === "hora" ? "hora" : "período"}</summary>
+        <table><thead><tr><th>Período</th><th class="num">Problemas</th><th class="num">Normal</th></tr></thead><tbody>
+        ${pts.map((p) => `<tr><td class="mono">${esc(P.rot(p.a))}</td><td class="num">${p.n}</td><td class="num">${n1(p.normal)}</td></tr>`).join("")}</tbody></table>
+      </details>
+    </section>
+    <section class="bloco" aria-labelledby="te">
+      <div class="bloco-cab"><h2 id="te">Problemas agrupados por título</h2><span class="rot">${plural(probs.length, "registro", "registros")} ${P.janela}</span></div>
+      ${grupos.length ? `<div class="grupos">${grupos.map((g) => {
+        const ult = g.ev[g.ev.length - 1], pri = g.ev[0];
+        return `<details><summary>${G(kG(g), 12)}<h3><span class="sr">${kG(g) === "ruim" ? "Erro: " : "Aviso: "}</span>${esc(g.t)}</h3><span class="rot">${g.ev.length}× · desde ${curto(pri.quando)}<span class="seta"></span></span></summary>
+          <div class="corpo"><div><span class="rot">Detalhe técnico</span><pre>${esc(ult.detalhe || "(sem detalhe)")}</pre>
+            <p class="tx2">${listaMaq(g.maq)} · última ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""} · usuário ${esc(ult.usuario)}</p></div>
+            <div><span class="rot">O que fazer</span><p class="fz" style="margin-top:8px">${esc(fazerDe(s, g.t))}</p></div></div></details>`;
+      }).join("")}</div>` : `<div class="grupos"><p class="vazio">Nenhum problema ${P.janela}.</p></div>`}
+    </section>
+    <section class="bloco" aria-labelledby="tm">
+      <div class="bloco-cab"><h2 id="tm">Máquinas e versões instaladas</h2><span class="rot">${nVel} para reinstalar · ${nDia} ${nDia === 1 ? "atualizada" : "atualizadas"}</span></div>
+      <div class="cartao">${tabelaMaquinas(maqs, s)}</div>
+    </section>
+    <section class="bloco" aria-labelledby="tl">
+      <div class="bloco-cab"><h2 id="tl">Logins no SSW</h2><span class="rot">${P.janela}</span></div>
+      <div class="logins">
+        <div><b>${lc(/: ok$/)}</b><span class="rot">entraram</span></div>
+        <div><b>${lc(/cancelado/)}</b><span class="rot">fecharam a janela</span></div>
+        <div class="${lc(/falhou/) ? "forte" : ""}"><b>${lc(/falhou/)}</b><span class="rot">falharam</span></div>
+        <div class="${lc(/bloqueado/) ? "forte" : ""}"><b>${lc(/bloqueado/)}</b><span class="rot">bloqueados</span></div>
+      </div>
+    </section>`;
+  return { escuro, hero, corpo, voltar: true };
+}
+
+/* máquinas: as que pedem ação ficam à vista (linha invertida); as atualizadas, recolhidas quando são muitas */
+function tabelaMaquinas(maqs, s) {
+  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td class="mono">${esc(m.maquina)}</td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
+  const tab = (l, cab) => `<table class="maq"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:24%"><col style="width:26%"></colgroup>${cab ? "<thead><tr><th>Máquina</th><th>Versão</th><th>Última abertura</th><th>Ação</th></tr></thead>" : ""}<tbody>${l.map(linha).join("")}</tbody></table>`;
+  const pend = maqs.filter((m) => m.velha || !m.quando), emDia = maqs.filter((m) => !m.velha && m.quando);
+  if (emDia.length <= 4) return tab(maqs, true);
+  return (pend.length ? tab(pend, true) : `<p class="vazio" style="padding-left:14px">Todas as ${emDia.length} máquinas estão na versão atual.</p>`) +
+    `<details class="mais"><summary>Ver ${pend.length ? `as ${emDia.length} máquinas atualizadas` : "as máquinas"}<span class="seta"></span></summary>${tab(emDia, !pend.length)}</details>`;
+}
+
+function esqueleto() {
+  return {
+    hero: `<section class="hero"><div class="esq" style="width:160px;height:14px;border-radius:6px"></div><div class="esq" style="width:min(640px,100%);height:150px;margin-top:20px"></div></section>`,
+    corpo: `<div class="bloco"><div class="esq" style="width:220px;height:28px;border-radius:8px"></div><div class="grade-at" style="margin-top:24px">${'<div class="esq" style="height:200px"></div>'.repeat(3)}</div></div>`
+  };
+}
+
+/* ---------------------------------------------------------------- dica do gráfico grande (mouse e toque) */
+function ligaDica() {
+  const gg = $("gg"); if (!gg) return;
+  const s = SISTEMAS.find((x) => x.id === decodeURIComponent(location.hash.slice(1)));
+  const pts = serie(s.id, PER), P = PERIODOS[PER], dica = $("dica");
+  const mostra = (ev) => {
+    const r = gg.getBoundingClientRect(), x = ev.clientX - r.left;
+    if (x < 0 || x > r.width) { dica.style.opacity = 0; return; }
+    const i = Math.min(pts.length - 1, Math.floor(x / r.width * pts.length)), p = pts[i];
+    dica.textContent = `${P.rot(p.a)} · ${plural(p.n, "problema", "problemas")} · normal ${n1(p.normal)}`;
+    const w = dica.offsetWidth, cx = r.left + (i + .5) * r.width / pts.length;
+    dica.style.left = (Math.min(Math.max(cx, w / 2 + 8), document.documentElement.clientWidth - w / 2 - 8) + window.scrollX) + "px";
+    dica.style.top = (r.top + window.scrollY) + "px";
+    dica.style.opacity = 1;
+  };
+  gg.addEventListener("pointermove", mostra);
+  gg.addEventListener("pointerdown", mostra);
+  gg.addEventListener("pointerleave", (ev) => { if (ev.pointerType === "mouse") dica.style.opacity = 0; });
+}
+document.addEventListener("pointerdown", (ev) => { if (!ev.target.closest("#gg")) $("dica").style.opacity = 0; });
+
+/* ---------------------------------------------------------------- roteamento e estado */
+function telaConfig() {
+  const c = lerConfig() || { url: URL_PADRAO, chave: "" };
+  return `<section class="hero" aria-labelledby="hcfg"><p class="rot">Primeira vez neste navegador</p>
+    <h1 class="manchete" id="hcfg"><span class="tit">Configurar a leitura</span></h1>
+    <p class="hero-p" style="margin-top:20px">Cole no campo <b>Chave</b> a chave gerada pelo <span class="mono">gerarChave()</span>; o link já vem preenchido. Eles ficam guardados só neste navegador.</p>
+    <form class="cfg" id="formCfg" autocomplete="off">
+      <label>Link do App da Web<input name="url" type="url" required placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url)}"></label>
+      <label>Chave<input name="chave" type="password" required value="${esc(c.chave)}"></label>
+      <p class="cfg-erro" id="cfgErro" role="alert"></p>
+      <div class="cfg-bt"><button class="btn" type="submit">Salvar e ler</button><button class="btn contorno" type="button" id="verExemplo">Ver com dados de exemplo</button></div>
+    </form></section>`;
+}
+function desenha() {
+  const tela = $("tela"), heroC = $("heroCorpo"), id = decodeURIComponent(location.hash.slice(1));
+  const s = SISTEMAS.find((x) => x.id === id);
+  $("dica").style.opacity = 0;
+  $("demo").hidden = MODO !== "exemplo";
+  $("marcaNome").innerHTML = s && MODO !== "config" ? `<a href="#">← Hub dos Sistemas</a>` : "Hub dos Sistemas";
+  const topo = $("topoEscuro");
+  if (MODO === "config") {
+    topo.classList.remove("escuro"); topo.style.background = "";
+    $("faixaFalha").hidden = true; document.body.classList.remove("velho");
+    $("leitura").textContent = ""; $("atualizar").hidden = true;
+    heroC.innerHTML = telaConfig(); tela.innerHTML = ""; return;
+  }
+  if (SIM === "erro") {
+    topo.classList.remove("escuro"); topo.style.background = ""; document.body.classList.remove("velho");
+    $("faixaFalha").hidden = true; $("leitura").textContent = ""; $("atualizar").hidden = false;
+    tela.removeAttribute("aria-busy"); tela.innerHTML = "";
+    heroC.innerHTML = `<section class="hero"><p class="rot">Falha na leitura</p><h1 class="manchete"><span class="tit">Não consegui ler os dados</span></h1><p class="hero-p" style="margin-top:20px">Motivo: ${esc(ERRO)}. Tento de novo a cada ${RELEITURA_MIN} min.</p></section>`;
+    return;
+  }
+  const falha = SIM === "falha", faixa = $("faixaFalha"), exemplo = MODO === "exemplo";
+  document.body.classList.toggle("velho", falha);
+  faixa.hidden = !falha;
+  const quandoFalhou = exemplo ? new Date(+AGORA + 5 * MIN) : (FALHOU_EM || new Date());
+  faixa.innerHTML = falha ? `<div class="wrap"><div><span class="rot">${G("at")} Falha na leitura</span><p>Não foi possível ler os dados às ${hh(quandoFalhou)}. Você está vendo a última leitura, das ${hh(LIDO)}.${exemplo ? "" : ` Tento de novo a cada ${RELEITURA_MIN} min.`}</p></div><button class="btn" type="button" id="tentar">Tentar de novo</button></div>` : "";
+  $("leitura").textContent = SIM === "lendo" ? "Lendo o formulário…" : falha ? `Última leitura · ${hh(LIDO)}` : `Leitura de ${hh(LIDO)}${exemplo ? " · dados de exemplo" : ""}`;
+  $("atualizar").hidden = falha;
+  if (SIM === "lendo") {
+    const e = esqueleto(); tela.setAttribute("aria-busy", "true"); heroC.innerHTML = e.hero; tela.innerHTML = e.corpo; return;
+  }
+  tela.removeAttribute("aria-busy");
+  if (SIM === "vazio" || (!exemplo && !EVENTOS.length)) {
+    topo.classList.remove("escuro"); topo.style.background = "";
+    heroC.innerHTML = `<section class="hero"><p class="rot">Situação às ${hh(LIDO)}</p><h1 class="manchete"><span class="tit">Ainda não chegou nenhum evento</span></h1><p class="hero-p" style="margin-top:20px">Os sistemas começam a enviar depois de atualizados com o módulo de log (vp_log). Confira se o formulário está recebendo respostas na planilha.</p></section>`;
+    tela.innerHTML = ""; return;
+  }
+  const v = s ? detalhe(s) : home();
+  // no detalhe de um sistema fora do normal, a faixa do topo inteira fica escura
+  topo.classList.toggle("escuro", !!v.escuro);
+  topo.style.background = v.escuro ? "var(--escuro)" : "";
+  heroC.innerHTML = v.hero; tela.innerHTML = v.corpo;
+  document.title = (s ? s.nome + " · " : "") + "Hub dos Sistemas";
+  if (s) ligaDica();
+}
+
+/* leitura: a primeira mostra o esqueleto; as seguintes deixam a tela atual esmaecida (sem piscar).
+   Se falhar, a última leitura boa continua na tela com o aviso. */
+let LENDO = false;
+async function le(primeira) {
+  if (LENDO) return; LENDO = true;
+  const bt = $("atualizar"), areas = [$("tela"), $("heroCorpo")];
+  if (primeira) { SIM = "lendo"; desenha(); }
+  else { bt.disabled = true; bt.textContent = "Atualizando…"; areas.forEach((a) => a.classList.add("atualizando")); }
+  try {
+    EVENTOS = await carregar(); indexa();
+    LIDO = AGORA; FALHOU_EM = null; JA_LEU = MODO === "real";
+    SIM = MODO === "exemplo" ? $("sim").value : "dados";
+    if (MODO === "exemplo" && SIM === "falha") LIDO = new Date(AGORA - 30 * MIN);
+  } catch (err) {
+    FALHOU_EM = new Date();
+    const motivo = String(err && err.message || err);
+    if (!PELO_SERVIDOR && !EVENTOS.length && primeira) { LENDO = false; MODO = "config"; desenha(); $("cfgErro").textContent = "Não consegui ler: " + motivo + ". Confira o link e a chave."; return; }
+    // no Vercel não há o que configurar na tela: sem nenhuma leitura boa, diz o motivo
+    if (PELO_SERVIDOR && MODO === "real" && !JA_LEU) { ERRO = motivo; SIM = "erro"; }
+    else SIM = "falha";
+  } finally {
+    LENDO = false; bt.disabled = false; bt.textContent = "Atualizar"; areas.forEach((a) => a.classList.remove("atualizando"));
+  }
+  desenha();
+}
+
+window.addEventListener("hashchange", () => { desenha(); window.scrollTo(0, 0); $("heroCorpo").focus({ preventScroll: true }); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && location.hash.length > 1) location.hash = ""; });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-per]");
+  if (b) { PER = b.dataset.per; desenha(); const nb = document.querySelector(`[data-per="${PER}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
+  if (e.target.closest("#tentar")) { if (MODO === "exemplo") $("sim").value = "dados"; le(false); return; }
+  if (e.target.closest("#verExemplo")) { MODO = "exemplo"; EVENTOS = []; le(true); return; }
+  if (e.target.closest("#configurar")) { MODO = "config"; desenha(); window.scrollTo(0, 0); return; }
+  const tr = e.target.closest("tr[data-href]");
+  if (tr && !e.target.closest("a")) location.hash = tr.dataset.href;
+});
+document.addEventListener("submit", (e) => {
+  if (e.target.id !== "formCfg") return;
+  e.preventDefault();
+  const fd = new FormData(e.target), url = String(fd.get("url") || "").trim(), chave = String(fd.get("chave") || "").trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)) { $("cfgErro").textContent = "O link precisa ser do Apps Script (https://script.google.com/…/exec)."; return; }
+  if (!salvarConfig({ url, chave })) { $("cfgErro").textContent = "Este navegador não deixou guardar a configuração (modo anônimo?)."; return; }
+  MODO = "real"; EVENTOS = []; le(true);
+});
+$("sim").addEventListener("change", (e) => { SIM = e.target.value; LIDO = SIM === "falha" ? new Date(AGORA - 30 * MIN) : AGORA; desenha(); });
+$("cenario").addEventListener("change", async (e) => { CENARIO = e.target.value; EVENTOS = await carregar(); indexa(); desenha(); });
+$("atualizar").addEventListener("click", () => le(false));
+// releitura automática (só com dados reais e com a aba visível)
+setInterval(() => { if (MODO === "real" && !document.hidden) le(false); }, RELEITURA_MIN * MIN);
+// início: ?exemplo abre com dados de exemplo; sem configuração, abre a tela de configurar
+(() => {
+  if (PELO_SERVIDOR) $("configurar").parentElement.hidden = true;
+  if (/[?&]exemplo\b/.test(location.search)) MODO = "exemplo";
+  else if (!PELO_SERVIDOR && !lerConfig()) MODO = "config";
+  if (MODO === "config") { desenha(); return; }
+  le(true);
+})();
+</script>
+</body>
+</html>
