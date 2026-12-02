@@ -65,6 +65,16 @@ button,select{font:inherit;color:inherit}
 .faixa-topo .leitura{color:#A3A3A3}
 .faixa-topo .btn{background:#fff;color:#111;border-color:#fff}
 .faixa-topo :focus-visible{outline-color:#fff}
+.ajuste{position:relative}
+.ajuste summary{list-style:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#8A8A86;cursor:pointer}
+.ajuste summary::-webkit-details-marker{display:none}
+.ajuste summary:hover,.ajuste[open] summary{color:#fff;background:#262626}
+.ajuste-pop{position:absolute;right:0;top:36px;z-index:30;width:280px;max-width:calc(100vw - 32px);padding:14px 16px;border-radius:12px;
+  background:#fff;color:#111;box-shadow:0 12px 32px rgba(0,0,0,.22);font-size:14px;line-height:1.4}
+.ajuste-pop label{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}
+.ajuste-pop input{width:16px;height:16px;accent-color:#111;margin:0}
+.ajuste-pop p{margin:8px 0 0 26px;font-size:12px;color:#6B6B6B}
+@media (max-width:640px){.faixa-topo .topo{position:relative}.ajuste{position:static}.ajuste-pop{right:auto;left:0;top:auto;margin-top:8px}}
 .marca-nome a{color:inherit}
 .leitura{color:var(--tinta3)}
 .btn{min-height:44px;padding:0 20px;border:1px solid var(--tinta);border-radius:999px;background:var(--tinta);color:var(--canvas);cursor:pointer;font-size:14px;font-weight:500;transition:opacity .12s ease-out}
@@ -240,6 +250,7 @@ th:last-child,td:last-child{padding-right:0}
 .maq tr.critica td:last-child{border-radius:0 10px 10px 0;padding-right:14px}
 .maq td:first-child,.maq th:first-child{padding-left:14px}
 .maq td:last-child,.maq th:last-child{padding-right:14px}
+.quieto{color:var(--tinta3);font-weight:400}
 .maq .quieto{color:var(--tinta3)}
 .mais>summary{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding-left:14px;color:var(--link);font-size:14px;font-weight:500}
 .logins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -407,6 +418,9 @@ th:last-child,td:last-child{padding-right:0}
       <span class="marca-nome" id="marcaNome">Monitoramento de Sistemas</span>
       <span class="rot leitura" id="leitura" aria-live="polite">—</span>
       <button class="btn" id="atualizar" type="button"><svg class="lu" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/> <path d="M8 16H3v5"/></svg>Atualizar</button>
+      <details class="ajuste" id="ajuste"><summary title="Configurações do painel" aria-label="Configurações do painel"><svg class="lu" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></summary>
+        <div class="ajuste-pop"><label><input type="checkbox" id="mostraManut"> Mostrar a máquina de manutenção</label>
+          <p><span class="mono">NOTEBOOK-11984</span> · onde os sistemas são testados. Fica escondida por padrão; a escolha vale só neste navegador.</p></div></details>
     </header>
 </div></div>
 <div id="topoEscuro">
@@ -527,7 +541,7 @@ function cartoesArea() {
 const CATS = { nav: "navegador do robô", login: "sessão e login", ssw: "telas e extrações do SSW", ext: "telas e extrações do SSW",
   entrada: "arquivo trazido pela pessoa", arquivo: "planilha, pasta ou permissão", email: "e-mail", rede: "internet",
   instalacao: "instalação e versão", app: "programa", dados: "dados salvos no navegador", outro: "outro" };
-const USUARIOS = ["ana***", "car***", "jul***", "mar***", "pau***", "rit***", "tha***", "bru***"];
+const USUARIOS = ["ana.teste", "carlos.teste", "julia.teste", "marcos.teste", "paula.teste", "rita.teste", "thais.teste", "bruno.teste"];
 const FAZER_LOGIN = { bloqueado: "Problema de cadastro no SSW: pedir o desbloqueio ao TI.", falhou: "Pedir à pessoa que tente de novo; se repetir, ver o diagnóstico." };
 const FAZER_VERSAO = "Reinstalar com o instalador atual, que está na pasta do time. Versão antiga não recebe as correções.";
 
@@ -573,7 +587,7 @@ function gerar() {
   // o que está acontecendo agora
   const inc = (sid, maq, desdeH, cadaMin) => {
     const s = SISTEMAS.find((x) => x.id === sid), m = s.maquinas.find((x) => x[0] === maq), e = s.erros.find((x) => x.id === "nav");
-    for (let t = AGORA - desdeH * H; t < AGORA; t += cadaMin * MIN) ev.push(evento(s, m, new Date(t), "erro", "erro", e.t, e.d, e.cat, "jul***"));
+    for (let t = AGORA - desdeH * H; t < AGORA; t += cadaMin * MIN) ev.push(evento(s, m, new Date(t), "erro", "erro", e.t, e.d, e.cat, "julia.teste"));
   };
   if (CENARIO === "agora") {
     inc("SIS-031", "PC-ACO-04", 2.6, 26);
@@ -582,7 +596,7 @@ function gerar() {
   }
   if (CENARIO !== "normal") {
     const s8 = SISTEMAS.find((x) => x.id === "SIS-008");
-    ev.push(evento(s8, s8.maquinas[0], new Date(AGORA - 30 * MIN), "login", "atencao", "login no SSW: bloqueado", "o SSW respondeu: «Usuário bloqueado. Procure o administrador do sistema.»", "login", "mar***"));
+    ev.push(evento(s8, s8.maquinas[0], new Date(AGORA - 30 * MIN), "login", "atencao", "login no SSW: bloqueado", "o SSW respondeu: «Usuário bloqueado. Procure o administrador do sistema.»", "login", "marcos.teste"));
   }
   const lista = ev.sort((a, b) => a.quando - b.quando);
   // no cenário "tudo normal" as últimas 24 h ficam limpas
@@ -663,15 +677,32 @@ const ROT = { ok: "Normal", at: "Atenção", ruim: "Fora do normal", sem: "Sem s
 
 /* ---------------------------------------------------------------- cálculo */
 let EVENTOS = [], IDX = {}, PER = "24h", SIM = "dados", LIDO = AGORA;
+/* a máquina de manutenção (onde os sistemas são testados e instalados para conferir) fica fora das contas
+   do hub; o ⚙ do cabeçalho mostra quando quiser. Só aqui: os sistemas seguem enviando dela (02/12/2026) */
+const MAQUINAS_FORA = new Set(["NOTEBOOK-11984"]);
+let MOSTRA_MANUT = false, BRUTO = [];
+try { MOSTRA_MANUT = localStorage.getItem("hub-mostra-manut") === "1"; } catch (e) { /* sem armazenamento: escondida */ }
+function filtraMaq() {
+  EVENTOS = MOSTRA_MANUT ? BRUTO : BRUTO.filter((e) => !MAQUINAS_FORA.has(String(e.maquina || "").toUpperCase()));
+  indexa();
+}
 const PERIODOS = {
   "24h": { nome: "24 h", unid: "hora", janela: "nas últimas 24 h", n: 24, tam: H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), AGORA.getHours() + 1), ref: [...Array(14)].map((_, k) => (k + 1) * D), base: "média do mesmo horário nos últimos 14 dias", rot: (a) => String(a.getHours()).padStart(2, "0") + "h" },
   "7d": { nome: "7 dias", unid: "período de 6 h", janela: "nos últimos 7 dias", n: 28, tam: 6 * H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), Math.ceil((AGORA.getHours() + 1) / 6) * 6), ref: [7, 14, 21, 28].map((k) => k * D), base: "média do mesmo dia e horário nas 4 semanas anteriores", rot: (a) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][a.getDay()] + " " + String(a.getHours()).padStart(2, "0") + "h" },
   "30d": { nome: "30 dias", unid: "dia", janela: "nos últimos 30 dias", n: 30, tam: D, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() + 1), ref: [35, 42, 49, 56].map((k) => k * D), base: "média do mesmo dia da semana, de 5 a 8 semanas antes", rot: (a) => ddmm(a) }
 };
+let USU = {};   // máquina -> usuário INTEIRO do último evento dela (a pessoa vem antes da máquina nos textos)
+/* até 02/12/2026 o vp_log mascarava o usuário ("abc***"): esses eventos usam o usuário inteiro que a mesma
+   máquina mandou depois; sem nenhum, não aparece usuário (só a máquina) */
+const mascarado = (u) => !u || u === "?" || /\*/.test(u);
+const nomeUsu = (u, m) => (mascarado(u) ? USU[m] || "" : u);
 function indexa() {
-  IDX = {};
+  IDX = {}; USU = {};
   for (const s of SISTEMAS) IDX[s.id] = { prob: [], ev: [] };
-  for (const e of EVENTOS) { const i = IDX[e.sistema]; if (!i) continue; i.ev.push(e); if (problema(e)) i.prob.push(e.quando.getTime()); }
+  for (const e of EVENTOS) {
+    if (!mascarado(e.usuario)) USU[e.maquina] = e.usuario;
+    const i = IDX[e.sistema]; if (!i) continue; i.ev.push(e); if (problema(e)) i.prob.push(e.quando.getTime());
+  }
 }
 function lb(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
 const conta = (sid, a, b) => { const p = IDX[sid].prob; return lb(p, b) - lb(p, a); };
@@ -730,7 +761,7 @@ function maquinas(s) {
   const nomes = MODO === "exemplo" ? s.maquinas.map(([m]) => m) : [...vistas].filter(Boolean);
   return nomes.map((m) => {
     const e = ult[m];
-    return { maquina: m, usuario: usu[m] ? usu[m].usuario : "", versao: e ? e.versao : "—", quando: e ? e.quando : null, velha: !!e && cmpVersao(e.versao, s.atual) < 0, nova: !!e && cmpVersao(e.versao, s.atual) > 0, ativa30: !!e && e.quando > AGORA - 30 * D };
+    return { maquina: m, usuario: nomeUsu(usu[m] ? usu[m].usuario : "", m), versao: e ? e.versao : "—", quando: e ? e.quando : null, velha: !!e && cmpVersao(e.versao, s.atual) < 0, nova: !!e && cmpVersao(e.versao, s.atual) > 0, ativa30: !!e && e.quando > AGORA - 30 * D };
   }).sort((a, b) => (b.velha - a.velha) || ((b.quando || 0) - (a.quando || 0)));
 }
 function agrupa(evs) {
@@ -742,12 +773,13 @@ function agrupa(evs) {
   }
   return [...m.values()].sort((a, b) => b.ev.length - a.ev.length || b.ev[b.ev.length - 1].quando - a.ev[a.ev.length - 1].quando);
 }
+const quem = (u, m) => { const n = nomeUsu(u, m); return n ? `<b>${esc(n)}</b> <span class="nw quieto">${esc(m)}</span>` : `<span class="nw">${esc(m)}</span>`; };
 function listaMaq(maq) {
   const porVer = new Map();
   for (const [m, v] of maq) { if (!porVer.has(v)) porVer.set(v, []); porVer.get(v).push(m); }
   const vers = [...porVer.keys()];
   if (maq.size > 4) return `${maq.size} máquinas, ${vers.length > 1 ? "versões " + esc(juntaE(vers)) : "versão " + esc(vers[0])}`;
-  return [...porVer].map(([v, ms]) => `${juntaE(ms.map((m) => `<span class="nw">${esc(m)}</span>`))} na ${esc(v)}`).join("; ");
+  return [...porVer].map(([v, ms]) => `${juntaE(ms.map((m) => quem(USU[m], m)))} na ${esc(v)}`).join("; ");
 }
 const FAZER_GERAL = "Abrir o detalhe técnico e mandar para a manutenção se continuar repetindo.";
 const fazerDe = (s, t) => { const c = s.erros.find((x) => x.t === t); return c ? c.f : /bloqueado/.test(t) ? FAZER_LOGIN.bloqueado : /login no SSW: falhou/.test(t) ? FAZER_LOGIN.falhou : FAZER_GERAL; };
@@ -768,11 +800,11 @@ function acoesDe(s) {
   const bloq = ev24.filter((e) => e.tipo === "login" && /bloqueado/.test(e.titulo));
   if (bloq.length) {
     const b = bloq[bloq.length - 1];
-    out.push({ k: "at", h: "Usuário bloqueado no SSW", fatos: `${hh(b.quando)} · <span class="nw">${esc(b.maquina)}</span> · ${esc(b.usuario)}`, fazer: FAZER_LOGIN.bloqueado });
+    out.push({ k: "at", h: "Usuário bloqueado no SSW", fatos: `${hh(b.quando)} · ${quem(b.usuario, b.maquina)}`, fazer: FAZER_LOGIN.bloqueado });
   }
   const velhas = maquinas(s).filter((m) => m.velha && m.ativa30);
   if (velhas.length) out.push({ k: "at", h: `${plural(velhas.length, "máquina abre", "máquinas abrem")} uma versão antiga`,
-    fatos: `${velhas.map((m) => `<span class="nw">${esc(m.maquina)}</span> na ${esc(m.versao)}`).join(", ")} · a atual é ${esc(s.atual)}`, fazer: FAZER_VERSAO });
+    fatos: `${velhas.map((m) => `${quem(m.usuario, m.maquina)} na ${esc(m.versao)}`).join(", ")} · a atual é ${esc(s.atual)}`, fazer: FAZER_VERSAO });
   return out;
 }
 
@@ -892,14 +924,14 @@ function home() {
     <section class="grupo"><details class="ultimos">
       <summary><h2>${AREA ? `Últimos problemas de ${esc(AREA)}` : "Últimos problemas de todos os sistemas"}</h2><span class="rot nw">${reg.length ? `${plural(reg.length, "ocorrência", "ocorrências")} · 24 h` : "24 h"}<span class="seta"></span></span></summary>
       ${reg.length ? `<div class="tab-wrap"><table class="reg">
-        <thead><tr><th>Hora</th><th>Ocorrência</th><th>Sistema</th><th>Máquina</th><th>Versão</th><th class="num">Vezes</th></tr></thead>
+        <thead><tr><th>Hora</th><th>Ocorrência</th><th>Sistema</th><th>Usuário</th><th>Versão</th><th class="num">Vezes</th></tr></thead>
         <tbody>${reg.map(({ e, n }) => `<tr data-href="#${e.sistema}">
           <td class="r-q nw">${rel(e.quando)}</td>
           <td><span class="r-o">${G(kEv(e))}<span><span class="sr">${e.tipo === "erro" ? "Erro: " : "Aviso: "}</span>${esc(e.titulo)}</span></span></td>
           <td class="r-s"><a href="#${e.sistema}">${esc(nomeDe(e.sistema))}</a></td>
-          <td class="r-m mono">${esc(e.maquina)}</td><td class="r-v mono">${esc(e.versao)}</td>
+          <td class="r-m">${nomeUsu(e.usuario, e.maquina) ? `<b>${esc(nomeUsu(e.usuario, e.maquina))}</b><br>` : ""}<span class="mono quieto">${esc(e.maquina)}</span></td><td class="r-v mono">${esc(e.versao)}</td>
           <td class="r-n num">${n}×</td>
-          <td class="r-mob">${esc(nomeDe(e.sistema))} · <span class="mono">${esc(e.maquina)} · ${esc(e.versao)}</span>${n > 1 ? ` · <span class="nw">${n}× em 24 h</span>` : ""}</td></tr>`).join("")}</tbody>
+          <td class="r-mob">${esc(nomeDe(e.sistema))} · ${quem(e.usuario, e.maquina)} · <span class="mono">${esc(e.versao)}</span>${n > 1 ? ` · <span class="nw">${n}× em 24 h</span>` : ""}</td></tr>`).join("")}</tbody>
       </table></div>` : `<p class="vazio">Nenhum problema nas últimas 24 h.</p>`}
     </details></section>`;
   const vazio = LISTA.length ? "" : `<p class="vazio" style="padding:8px 0 24px">Nenhum sistema de ${esc(AREA)} está no hub ainda.</p>`;
@@ -949,7 +981,7 @@ function detalhe(s) {
         const ult = g.ev[g.ev.length - 1], pri = g.ev[0];
         return `<details><summary>${G(kG(g), 12)}<h3><span class="sr">${kG(g) === "ruim" ? "Erro: " : "Aviso: "}</span>${esc(g.t)}</h3><span class="rot">${g.ev.length}× · desde ${curto(pri.quando)}<span class="seta"></span></span></summary>
           <div class="corpo"><div><span class="rot">Detalhe técnico</span><pre>${esc(ult.detalhe || "(sem detalhe)")}</pre>
-            <p class="tx2">${listaMaq(g.maq)} · última ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""} · usuário ${esc(ult.usuario)}</p></div>
+            <p class="tx2">${listaMaq(g.maq)} · última ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""}</p></div>
             <div><span class="rot">O que fazer</span><p class="fz" style="margin-top:8px">${esc(fazerDe(s, g.t))}</p></div></div></details>`;
       }).join("")}</div>` : `<div class="grupos"><p class="vazio">Nenhum problema ${P.janela}.</p></div>`}
     </section>
@@ -971,8 +1003,8 @@ function detalhe(s) {
 
 /* máquinas: as que pedem ação ficam à vista (linha invertida); as atualizadas, recolhidas quando são muitas */
 function tabelaMaquinas(maqs, s) {
-  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td class="mono">${esc(m.maquina)}${m.usuario ? `<br><span class="quieto">${esc(m.usuario)}</span>` : ""}</td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a do catálogo</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
-  const tab = (l, cab) => `<table class="maq"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:24%"><col style="width:26%"></colgroup>${cab ? "<thead><tr><th>Máquina</th><th>Versão</th><th>Última abertura</th><th>Ação</th></tr></thead>" : ""}<tbody>${l.map(linha).join("")}</tbody></table>`;
+  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td>${m.usuario ? `<b>${esc(m.usuario)}</b><br>` : ""}<span class="mono quieto">${esc(m.maquina)}</span></td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a do catálogo</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
+  const tab = (l, cab) => `<table class="maq"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:24%"><col style="width:26%"></colgroup>${cab ? "<thead><tr><th>Usuário</th><th>Versão</th><th>Última abertura</th><th>Ação</th></tr></thead>" : ""}<tbody>${l.map(linha).join("")}</tbody></table>`;
   const pend = maqs.filter((m) => m.velha || !m.quando), emDia = maqs.filter((m) => !m.velha && m.quando);
   if (emDia.length <= 4) return tab(maqs, true);
   return (pend.length ? tab(pend, true) : `<p class="vazio" style="padding-left:14px">Todas as ${emDia.length} máquinas estão na versão atual.</p>`) +
@@ -1090,7 +1122,7 @@ async function le(primeira) {
   if (primeira) { SIM = "lendo"; desenha(); }
   else { bt.disabled = true; bt.lastChild.textContent = "Atualizando…"; areas.forEach((a) => a.classList.add("atualizando")); }
   try {
-    EVENTOS = await carregar(); indexa();
+    BRUTO = await carregar(); filtraMaq();
     LIDO = AGORA; FALHOU_EM = null; JA_LEU = MODO === "real";
     SIM = MODO === "exemplo" ? $("sim").value : "dados";
     if (MODO === "exemplo" && SIM === "falha") LIDO = new Date(AGORA - 30 * MIN);
@@ -1130,7 +1162,14 @@ document.addEventListener("submit", (e) => {
   MODO = "real"; EVENTOS = []; le(true);
 });
 $("sim").addEventListener("change", (e) => { SIM = e.target.value; LIDO = SIM === "falha" ? new Date(AGORA - 30 * MIN) : AGORA; desenha(); });
-$("cenario").addEventListener("change", async (e) => { CENARIO = e.target.value; EVENTOS = await carregar(); indexa(); desenha(); });
+$("cenario").addEventListener("change", async (e) => { CENARIO = e.target.value; BRUTO = await carregar(); filtraMaq(); desenha(); });
+$("mostraManut").checked = MOSTRA_MANUT;
+$("mostraManut").addEventListener("change", (e) => {
+  MOSTRA_MANUT = e.target.checked;
+  try { localStorage.setItem("hub-mostra-manut", MOSTRA_MANUT ? "1" : "0"); } catch (x) { /* só não lembra */ }
+  filtraMaq(); desenha();
+});
+document.addEventListener("click", (e) => { const a = $("ajuste"); if (a.open && !a.contains(e.target)) a.open = false; });
 $("atualizar").addEventListener("click", () => le(false));
 // releitura automática (só com dados reais e com a aba visível)
 setInterval(() => { if (MODO === "real" && !document.hidden) le(false); }, RELEITURA_MIN * MIN);
