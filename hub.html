@@ -80,14 +80,6 @@ button,select{font:inherit;color:inherit}
 .hero-p{font-size:18px;line-height:1.6;letter-spacing:-.01em;color:var(--tinta2);max-width:46ch}
 .hero-p b{color:var(--tinta);font-weight:500}
 .placar{margin-top:28px;padding-top:20px;border-top:1px solid var(--borda)}
-.quadros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:58px;height:58px;border-radius:12px;
-  font:600 12px/1 var(--fm);letter-spacing:.04em;text-decoration:none;color:#fff;transition:transform .12s ease-out,box-shadow .12s ease-out}
-.ph:hover,.ph:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
-.ph:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
-.ph svg{width:18px;height:18px}
-.ph.ruim{background:var(--d-ruim)}.ph.at{background:var(--alerta);color:#1A1205}.ph.ok{background:var(--d-ok)}
-.ph.sem{background:transparent;color:var(--d-sem);border:1.5px dashed var(--borda2)}
 .contagem{display:flex;flex-wrap:wrap;gap:6px 16px;font:600 12px/1.4 var(--f);letter-spacing:.08em;text-transform:uppercase}
 .hero.compacto .contagem{justify-content:flex-end}
 .contagem span{display:inline-flex;align-items:center;gap:6px}
@@ -101,12 +93,19 @@ button,select{font:inherit;color:inherit}
 .painel-escuro{background:var(--escuro);border-radius:var(--r-xl);padding:40px;margin-bottom:24px}
 .barra-per{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding-bottom:20px;border-bottom:1px solid var(--borda)}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--painel)}
-.areas{display:flex;gap:8px;padding:24px 0 0;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding-left:4px;padding-right:4px}
-.areas::-webkit-scrollbar{display:none}
-.areas button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border:1px solid var(--borda2);border-radius:999px;background:transparent;cursor:pointer;font-size:14px;font-weight:500;color:var(--tinta2);white-space:nowrap}
-.areas button:hover{color:var(--tinta);border-color:var(--tinta)}
-.areas button[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--canvas)}
-.areas .n{font:600 12px/1 var(--fm);opacity:.7}
+.areas-g{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.hero.compacto .areas-g{justify-content:flex-end}
+.pa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:64px;height:64px;padding:0;border-radius:12px;
+  border:1px solid var(--borda2);background:var(--cartao);color:var(--tinta);cursor:pointer;font:600 12px/1 var(--fm);letter-spacing:.04em;
+  transition:transform .12s ease-out,box-shadow .12s ease-out}
+.pa:hover,.pa:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.12)}
+.pa:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.pa[aria-pressed="true"]{background:var(--tinta);border-color:var(--tinta);color:var(--canvas)}
+.pa.vz{background:transparent;border-style:dashed;color:var(--d-sem)}
+.pa.vz[aria-pressed="true"]{border-style:solid;color:var(--canvas)}
+.pz{width:22px;height:22px;border-radius:50%;background:var(--pz);box-shadow:0 0 0 1.5px var(--cartao)}
+.pa[aria-pressed="true"] .pz{box-shadow:0 0 0 1.5px var(--canvas)}
+.pa.vz .pz{background:transparent;box-shadow:none;border:1.5px dashed currentColor}
 .escuro .seg{background:var(--escuro2)}
 .seg button{min-height:36px;padding:0 16px;border:0;border-radius:999px;background:transparent;cursor:pointer;font-size:13px;font-weight:500;color:var(--tinta2)}
 .seg button:hover{color:var(--tinta)}
@@ -334,7 +333,7 @@ th:last-child,td:last-child{padding-right:0}
 .hero.compacto .tit{font-size:clamp(30px,4.2vw,56px)}
 .hero.compacto .hero-p{margin-top:16px;max-width:60ch}
 .hero.compacto .placar{margin-top:0;padding-top:0;border-top:0;justify-self:end;text-align:right}
-.hero.compacto .quadros{justify-content:flex-end}
+
 .ferramentas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 0;border-top:1px solid var(--borda);border-bottom:1px solid var(--borda)}
 .ferramentas .legenda{margin-right:auto}
 .grupo{margin-top:36px}
@@ -377,7 +376,7 @@ th:last-child,td:last-child{padding-right:0}
 .cm .barras{--h:44px;gap:1px}
 .cm .graf{padding-left:0}
 .cm .barras .grade{display:none}
-@media (max-width:1024px){.hero.compacto .placar{justify-self:start;text-align:left}.hero.compacto .quadros,.hero.compacto .contagem{justify-content:flex-start}}
+@media (max-width:1024px){.hero.compacto .placar{justify-self:start;text-align:left}.hero.compacto .contagem{justify-content:flex-start}.hero.compacto .areas-g{justify-content:flex-start}}
 @media (max-width:640px){
   .cd{padding:22px 20px;gap:16px}
   .cd-cab h3{font-size:24px}
@@ -501,10 +500,22 @@ const AREA_DE = {
 const areaDe = (id) => AREA_DE[id] || (SISTEMAS.find((x) => x.id === id) || {}).area || "";
 let AREA = "";                         // "" = todas; fica só neste navegador
 try { const a = localStorage.getItem("hub-area"); if (AREAS.includes(a)) AREA = a; } catch (e) { /* sem armazenamento: começa em todas */ }
-const segArea = () => `<nav class="areas" aria-label="Filtrar por área">${["", ...AREAS].map((a) => {
-  const n = a ? SISTEMAS.filter((x) => areaDe(x.id) === a).length : SISTEMAS.length;
-  return `<button type="button" data-area="${esc(a)}" aria-pressed="${a === AREA}">${a ? esc(a) : "Todas as áreas"}<span class="n">${n}</span></button>`;
-}).join("")}</nav>`;
+/* cartões de área do topo: quantos sistemas de cada área estão em cada situação; clicar filtra */
+const AREA_SIGLA = { "": "TODAS", "Fiscal e Financeiro": "FIN", "Tráfego": "TRF" };
+const COR_PZ = { ruim: "var(--d-ruim)", at: "var(--alerta)", ok: "var(--d-ok)", sem: "var(--borda2)" };
+function cartoesArea() {
+  const Q = { ruim: "fora do normal", at: "atenção", ok: "normais", sem: "sem sinal" };
+  return `<nav class="areas-g" aria-label="Filtrar por área">${["", ...AREAS].map((a) => {
+    const n = { ruim: 0, at: 0, ok: 0, sem: 0 };
+    SISTEMAS.filter((x) => !a || areaDe(x.id) === a).forEach((x) => n[situacao(x).k]++);
+    const tot = n.ruim + n.at + n.ok + n.sem, ks = ["ruim", "at", "ok", "sem"].filter((k) => n[k]);
+    let ac = 0;   // pizza: uma fatia por situação, do tamanho de quantos sistemas estão nela
+    const pz = ks.map((k) => `${COR_PZ[k]} ${(ac / tot) * 360}deg ${((ac += n[k]) / tot) * 360}deg`).join(",");
+    const txt = tot ? ks.map((k) => `${n[k]} ${Q[k]}`).join(", ") : "nenhum sistema no hub";
+    const nome = a || "Todas as áreas";
+    return `<button type="button" class="pa${tot ? "" : " vz"}" data-area="${esc(a)}" aria-pressed="${a === AREA}" title="${esc(nome)}: ${txt}" aria-label="${esc(nome)}: ${txt}">${esc(AREA_SIGLA[a] || a)}<span class="pz" style="--pz:conic-gradient(${pz || "transparent 0deg 360deg"})"></span></button>`;
+  }).join("")}</nav>`;
+}
 // mesma lista de categorias do vp_log.py (ext = nome antigo de "ssw", usado nos dados de exemplo)
 const CATS = { nav: "navegador do robô", login: "sessão e login", ssw: "telas e extrações do SSW", ext: "telas e extrações do SSW",
   entrada: "arquivo trazido pela pessoa", arquivo: "planilha, pasta ou permissão", email: "e-mail", rede: "internet",
@@ -642,14 +653,6 @@ function G(k, px = 10) {
   return lu(kk, Math.max(px, 16), "g g-" + kk);
 }
 const ROT = { ok: "Normal", at: "Atenção", ruim: "Fora do normal", sem: "Sem sinal" };
-/* placar do topo: um bloco por sistema, na cor e com o ícone do diagnóstico */
-const ICO = { ruim: lu("ruim", 18), at: lu("at", 18), ok: lu("ok", 18), sem: lu("sem", 18) };
-function sigla(s) {
-  const sig = s.nome.split(/\s+/).find((w) => /^[A-Z]{2,4}$/.test(w));
-  if (sig) return sig;
-  const w = s.nome.split(/\s+/).filter((x) => x.length > 2);
-  return w.length ? w[w.length - 1].normalize("NFD").replace(/[̀-ͯ]/g, "").slice(0, 3).toUpperCase() : s.id.slice(-3);
-}
 
 /* ---------------------------------------------------------------- cálculo */
 let EVENTOS = [], IDX = {}, PER = "24h", SIM = "dados", LIDO = AGORA;
@@ -851,16 +854,14 @@ function home() {
   else if (sems.length) p = `${plural(ativos, "sistema que envia log está", "sistemas que enviam log estão")} na versão atual e sem erro acima do normal nas últimas 3 horas.${falta}`;
   else p = `Todos os ${SISTEMAS.length} sistemas estão na versão atual e sem erro acima do normal nas últimas 3 horas.`;
 
-  const ordem = [...ruins, ...ats, ...oks, ...sems];
-  const resumo = `${ruins.length} fora do normal · ${ats.length} atenção · ${oks.length} ${oks.length === 1 ? "normal" : "normais"}${sems.length ? ` · ${sems.length} sem sinal` : ""}`;
   const manchete = ativos
     ? `<span class="monumento">${ruins.length}</span><span class="tit">${ruins.length === 1 ? "sistema" : "sistemas"} fora do normal</span>`
     : `<span class="monumento">0</span><span class="tit">de ${LISTA.length} ${LISTA.length === 1 ? "sistema envia" : "sistemas enviam"} log</span>`;
-  const hero = `${segArea()}<section class="hero compacto" aria-labelledby="hresp"><div class="hero-grid">
-      <div><p class="rot">Situação às ${hh(LIDO)}${AREA ? ` · ${esc(AREA)}` : ""}</p>
+  const hero = `<section class="hero compacto" aria-labelledby="hresp"><div class="hero-grid">
+      <div>${AREA ? `<p class="rot">${esc(AREA)}</p>` : ""}
         <h1 class="manchete" id="hresp">${manchete}</h1></div>
       <div class="placar">
-        <nav class="quadros" aria-label="Os ${LISTA.length} sistemas: ${resumo}">${ordem.map((x) => `<a class="ph ${x.st.k}" href="#${x.s.id}" title="${esc(x.s.nome)}: ${ROT[x.st.k]}" aria-label="${esc(x.s.nome)}: ${ROT[x.st.k]}">${esc(sigla(x.s))}${ICO[x.st.k]}</a>`).join("")}</nav>
+        ${cartoesArea()}
         <p class="contagem"><span class="ruim"><i></i>${ruins.length} fora do normal</span><span class="at"><i></i>${ats.length} atenção</span><span class="ok"><i></i>${oks.length} ${oks.length === 1 ? "normal" : "normais"}</span>${sems.length ? `<span class="sem"><i></i>${sems.length} sem sinal</span>` : ""}</p></div>
     </div></section>`;
 
@@ -1045,7 +1046,7 @@ function desenha() {
   tela.removeAttribute("aria-busy");
   if (SIM === "vazio" || (!exemplo && !EVENTOS.length)) {
     topo.classList.remove("escuro"); topo.style.background = "";
-    heroC.innerHTML = `<section class="hero"><p class="rot">Situação às ${hh(LIDO)}</p><h1 class="manchete"><span class="tit">Ainda não chegou nenhum evento</span></h1><p class="hero-p" style="margin-top:20px">Os sistemas começam a enviar depois de atualizados com o módulo de log (vp_log). Confira se o formulário está recebendo respostas na planilha.</p></section>`;
+    heroC.innerHTML = `<section class="hero"><h1 class="manchete"><span class="tit">Ainda não chegou nenhum evento</span></h1><p class="hero-p" style="margin-top:20px">Os sistemas começam a enviar depois de atualizados com o módulo de log (vp_log). Confira se o formulário está recebendo respostas na planilha.</p></section>`;
     tela.innerHTML = ""; return;
   }
   const v = s ? detalhe(s) : home();
@@ -1087,7 +1088,7 @@ window.addEventListener("hashchange", () => { desenha(); window.scrollTo(0, 0); 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && location.hash.length > 1) location.hash = ""; });
 document.addEventListener("click", (e) => {
   const ba = e.target.closest("[data-area]");
-  if (ba) { AREA = ba.dataset.area; try { localStorage.setItem("hub-area", AREA); } catch (x) { /* só não lembra */ }
+  if (ba) { AREA = ba.dataset.area === AREA ? "" : ba.dataset.area; try { localStorage.setItem("hub-area", AREA); } catch (x) { /* só não lembra */ }
     desenha(); const nb = document.querySelector(`[data-area="${AREA}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   const b = e.target.closest("[data-per]");
   if (b) { PER = b.dataset.per; desenha(); const nb = document.querySelector(`[data-per="${PER}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
