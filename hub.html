@@ -644,7 +644,7 @@ function maquinas(s) {
   const nomes = MODO === "exemplo" ? s.maquinas.map(([m]) => m) : [...vistas].filter(Boolean);
   return nomes.map((m) => {
     const e = ult[m];
-    return { maquina: m, versao: e ? e.versao : "—", quando: e ? e.quando : null, velha: !!e && cmpVersao(e.versao, s.atual) < 0, nova: !!e && cmpVersao(e.versao, s.atual) > 0, ativa30: !!e && e.quando > AGORA - 30 * D };
+    return { maquina: m, usuario: e ? e.usuario : "", versao: e ? e.versao : "—", quando: e ? e.quando : null, velha: !!e && cmpVersao(e.versao, s.atual) < 0, nova: !!e && cmpVersao(e.versao, s.atual) > 0, ativa30: !!e && e.quando > AGORA - 30 * D };
   }).sort((a, b) => (b.velha - a.velha) || ((b.quando || 0) - (a.quando || 0)));
 }
 function agrupa(evs) {
@@ -884,7 +884,7 @@ function detalhe(s) {
 
 /* máquinas: as que pedem ação ficam à vista (linha invertida); as atualizadas, recolhidas quando são muitas */
 function tabelaMaquinas(maqs, s) {
-  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td class="mono">${esc(m.maquina)}</td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a do catálogo</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
+  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td class="mono">${esc(m.maquina)}${m.usuario ? `<br><span class="quieto">${esc(m.usuario)}</span>` : ""}</td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a do catálogo</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
   const tab = (l, cab) => `<table class="maq"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:24%"><col style="width:26%"></colgroup>${cab ? "<thead><tr><th>Máquina</th><th>Versão</th><th>Última abertura</th><th>Ação</th></tr></thead>" : ""}<tbody>${l.map(linha).join("")}</tbody></table>`;
   const pend = maqs.filter((m) => m.velha || !m.quando), emDia = maqs.filter((m) => !m.velha && m.quando);
   if (emDia.length <= 4) return tab(maqs, true);
