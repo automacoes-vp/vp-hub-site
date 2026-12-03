@@ -29,7 +29,7 @@ async function le(request) {
     if (j.erro) {
       return responde(502, { erro: j.erro === "chave inválida" ? "a HUB_CHAVE do Vercel não é a chave atual do Apps Script" : "o App da Web devolveu um erro" });
     }
-    return responde(200, { geradoEm: j.geradoEm, eventos: j.eventos || [] });
+    return responde(200, { geradoEm: j.geradoEm, eventos: j.eventos || [], uso: j.uso || null, usoErro: j.usoErro || "" });
   } catch {
     // sem repassar a mensagem original: ela pode trazer a URL com a chave
     return responde(502, { erro: "não consegui falar com o App da Web" });

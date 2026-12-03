@@ -22,7 +22,8 @@ const falso = http.createServer((req, res) => {
   if (modo === "html") { res.writeHead(200); return res.end("<html>entre na sua conta</html>"); }
   res.writeHead(200, { "content-type": "application/json" });
   if (modo === "chave" || u.searchParams.get("chave") !== CHAVE) return res.end(JSON.stringify({ erro: "chave inválida" }));
-  res.end(JSON.stringify({ geradoEm: "2026-12-02T10:00:00Z", eventos: [{ sistema: "SIS-015", id_evento: "id1" }] }));
+  res.end(JSON.stringify({ geradoEm: "2026-12-02T10:00:00Z", eventos: [{ sistema: "SIS-015", id_evento: "id1" }],
+    ...(modo === "uso" ? { uso: [{ sistema: "SIS-015", data: "2026-12-02" }], usoErro: "" } : {}) }));
 });
 await new Promise((r) => falso.listen(0, "127.0.0.1", r));
 const URL_FALSA = "http://127.0.0.1:" + falso.address().port + "/exec";
@@ -37,6 +38,16 @@ test("api: lê com a chave e não a devolve", async () => {
   assert.deepEqual(visto, { chave: CHAVE, dias: "30" });
   assert.equal(JSON.parse(corpo).eventos.length, 1);
   assert.ok(!corpo.includes(CHAVE));
+});
+
+test("api: repassa o uso; App da Web antigo vira uso null", async () => {
+  ambiente({ HUB_CHAVE: CHAVE, HUB_URL: URL_FALSA });
+  modo = "ok";
+  assert.equal((await (await api.fetch(pedido())).json()).uso, null);
+  modo = "uso";
+  const j = await (await api.fetch(pedido())).json();
+  assert.equal(j.uso.length, 1);
+  assert.equal(j.usoErro, "");
 });
 
 test("api: sem HUB_CHAVE não chama o App da Web", async () => {

@@ -410,6 +410,191 @@ th:last-child,td:last-child{padding-right:0}
 .cfg-erro{min-height:1.2em;color:#9A1C1C;font-size:14px}
 .cfg-bt{display:flex;flex-wrap:wrap;gap:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== USO (porte da aba "Uso" dos monitores, 03/12/2026) e visão por usuário ===== */
+.uso-view{
+  --viz-1:#2a78d6;--viz-track:#e3ecf8;--viz-grid:#e9edf3;--viz-axis:#c9d2de;--viz-spark:#b4bfcd;
+  --viz-q0:#eef1f5;--viz-q1:#86b6ef;--viz-q2:#5598e7;--viz-q3:#2a78d6;--viz-q4:#1c5cab;--viz-q5:#104281;
+  --viz-up:#006300;--viz-ink:#1b2a41;--viz-ink2:#4e5d70;--viz-muted:#6f7c8f}
+.uso-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.uso-top h2{font-size:21px;font-weight:700;color:#111;letter-spacing:.1px;line-height:1.2}
+.uso-sub{font-size:12.5px;color:var(--viz-muted);margin-top:3px}
+.uso-filtros{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.uso-seg{display:inline-flex;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:3px;gap:2px;box-shadow:0 1px 2px rgba(0,62,131,.05)}
+.uso-seg button{border:0;background:transparent;color:var(--viz-ink2);font:600 12.5px var(--f);
+  padding:0 14px;min-height:32px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+.uso-seg button:hover{background:#eef3fa;color:var(--viz-ink)}
+.uso-seg button.on{background:#111;color:#fff}
+.uso-filtros label{font-size:12.5px;font-weight:600;color:var(--viz-ink2);display:inline-flex;align-items:center;gap:8px}
+.uso-filtros select{min-width:260px;height:36px;border:1px solid var(--borda);border-radius:9px;padding:0 10px;
+  background:#fff;color:var(--viz-ink);font:500 13px var(--f);cursor:pointer}
+.uso-view :focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.uso-link{border:0;background:transparent;color:var(--link);font:600 12.5px var(--f);
+  cursor:pointer;padding:6px 8px;border-radius:7px;min-height:32px}
+.uso-link:hover{background:#eef3fa}
+.uso-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.uso-kpis{display:grid;grid-template-columns:minmax(280px,1.5fr) repeat(5,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+.uso-kpi{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:15px 17px;box-shadow:none;
+  display:flex;flex-direction:column;gap:5px;min-width:0}
+.uso-kpi .l{font-size:12.5px;font-weight:600;color:var(--viz-ink2)}
+.uso-kpi .v{font-size:27px;font-weight:700;color:var(--viz-ink);line-height:1.1;white-space:nowrap}
+.uso-kpi.hero{border-top:3px solid var(--link)}
+.uso-kpi.hero .v{font-size:48px;letter-spacing:-.6px}
+.uso-kpi .v small{font-size:.42em;font-weight:600;letter-spacing:0;color:var(--viz-ink2);margin-left:2px}
+.uso-kpi .s{font-size:12px;color:var(--viz-muted)}
+.uso-kpi .dl{display:flex;align-items:center;gap:4px 7px;flex-wrap:wrap}
+.uso-kpi .d{font-size:11.5px;color:var(--viz-ink2);font-weight:700;background:#eef1f5;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.uso-kpi .d.up{color:var(--viz-up);background:#e6f4ea}
+.uso-kpi .dvs{font-size:11.5px;color:var(--viz-muted)}
+.uso-kpi svg{display:block;width:100%;height:30px;margin-top:auto;padding-top:6px;overflow:visible}   /* no pé: alinha entre blocos */
+.uso-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);gap:14px;margin-bottom:14px}
+.uso-card{background:#fff;border:1px solid var(--borda);border-radius:14px;box-shadow:none;padding:17px 19px;min-width:0}
+.uso-card+.uso-card{margin-top:0}
+.uso-card>header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+.uso-card h3{font-size:15.5px;font-weight:700;color:var(--viz-ink);letter-spacing:.1px}
+.uso-card .cap{font-size:12.5px;color:var(--viz-ink2);margin-top:4px}
+.uso-card .cap b{color:var(--viz-ink);font-weight:700}
+.uso-chart{position:relative}
+.uso-chart svg{display:block;max-width:100%;height:auto;overflow:visible}
+.uso-chart .grid{stroke:var(--viz-grid);stroke-width:1}
+.uso-chart .base{stroke:var(--viz-axis);stroke-width:1}
+.uso-chart .tick{fill:var(--viz-muted);font:11px var(--f);font-variant-numeric:tabular-nums}
+.uso-chart .bar{fill:var(--viz-1);transition:opacity .12s}
+.uso-chart.foco .bar{opacity:.4}
+.uso-chart .bar.on{opacity:1}
+.uso-chart .hit{fill:transparent;cursor:default;outline:none}
+.uso-chart .hit:focus-visible{fill:rgba(42,120,214,.08)}
+.uso-acoes{display:flex;flex-direction:column;gap:11px}
+.uso-acao{display:grid;grid-template-columns:minmax(120px,170px) 1fr auto;align-items:center;gap:12px;font-size:12.5px;color:var(--viz-ink2)}
+.uso-acao .trk{height:16px;display:block}
+.uso-acao .fill{display:block;height:16px;background:var(--viz-1);border-radius:0 4px 4px 0;min-width:2px}
+.uso-acao .n{font-weight:700;color:var(--viz-ink);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.uso-nota{font-size:11.5px;color:var(--viz-muted);margin-top:14px;padding-top:10px;border-top:1px solid var(--viz-grid)}
+.uso-vazio{padding:26px 8px;text-align:center;color:var(--viz-muted);font-size:13px}
+.uso-tab{width:100%;border-collapse:collapse;font-size:12.5px}
+.uso-tab th{text-align:left;font-weight:700;color:var(--viz-ink2);font-size:11.5px;padding:0;border-bottom:1px solid var(--borda);white-space:nowrap;
+  background:transparent;text-transform:none;letter-spacing:0;position:static;border-right:0;cursor:default;z-index:auto}
+.uso-tab thead th:hover{background:transparent}   /* o "thead th" global pinta a faixa azul do app */
+.uso-tab th button{all:unset;display:block;padding:9px 10px;cursor:pointer;border-radius:6px}
+.uso-tab th button:hover{color:var(--viz-ink)}
+.uso-tab th button:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.uso-tab th[aria-sort="descending"] button::after{content:" ▼";font-size:9px}
+.uso-tab th[aria-sort="ascending"] button::after{content:" ▲";font-size:9px}
+.uso-tab th.num button{text-align:right}
+.uso-tab td{padding:10px 10px;border-bottom:1px solid #eef1f5;color:var(--viz-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.uso-tab td.num{text-align:right}
+.uso-tab tbody tr.clic{cursor:pointer}
+.uso-tab tbody tr.clic:hover{background:#f5f8fc}
+.uso-tab tbody tr:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.uso-tab tr.inativo td{color:var(--viz-muted)}
+.uso-tab .nome{font-weight:600}
+.uso-meter{display:inline-block;vertical-align:middle;width:84px;height:8px;background:var(--viz-track);border-radius:4px;margin-left:10px;overflow:hidden}
+.uso-meter i{display:block;height:100%;background:var(--viz-1);border-radius:0 4px 4px 0}
+.uso-tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#fff1de;color:#7a4300;margin-left:8px}
+.uso-pessoa{margin-bottom:14px}
+.uso-pessoa h3{font-size:16px}
+.uso-fatos{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:12.5px;color:var(--viz-ink2);margin:6px 0 14px}
+.uso-fatos b{color:var(--viz-ink);font-weight:700}
+.uso-cal{overflow-x:auto;padding-bottom:4px}
+.uso-cal svg{display:block}
+.uso-cal .cel{rx:3;ry:3;outline:none}
+.uso-cal .cel:focus-visible{stroke:var(--link);stroke-width:2}
+.uso-cal .q0{fill:var(--viz-q0)}.uso-cal .q1{fill:var(--viz-q1)}.uso-cal .q2{fill:var(--viz-q2)}
+.uso-cal .q3{fill:var(--viz-q3)}.uso-cal .q4{fill:var(--viz-q4)}.uso-cal .q5{fill:var(--viz-q5)}
+.uso-cal .tick{fill:var(--viz-muted);font:10.5px var(--f)}
+.uso-meses{display:flex;flex-wrap:wrap;gap:20px 30px}
+.uso-mes-tit{font-size:13px;font-weight:700;color:var(--viz-ink);margin-bottom:8px;text-transform:capitalize}
+.uso-mes-grid{display:grid;grid-template-columns:repeat(5,32px);gap:4px}   /* seg a sex */
+.uso-mes-sem{font-size:10.5px;font-weight:600;color:var(--viz-muted);text-align:center;line-height:16px}
+.uso-dia{width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  font-size:11.5px;font-weight:600;color:var(--viz-ink);font-variant-numeric:tabular-nums;outline:none}
+.uso-dia.q0,.uso-dia-sw.q0{background:var(--viz-q0)}.uso-dia.q1,.uso-dia-sw.q1{background:var(--viz-q1)}
+.uso-dia.q2,.uso-dia-sw.q2{background:var(--viz-q2)}.uso-dia.q3,.uso-dia-sw.q3{background:var(--viz-q3)}
+.uso-dia.q4,.uso-dia-sw.q4{background:var(--viz-q4)}.uso-dia.q5,.uso-dia-sw.q5{background:var(--viz-q5)}
+.uso-dia.q0{color:var(--viz-muted);font-weight:500}
+.uso-dia.esc{color:#fff}                 /* degraus escuros: número branco (contraste pela cor do fundo) */
+.uso-dia.fora{background:transparent;color:#c5ccd6;font-weight:400}
+.uso-dia.hoje{box-shadow:inset 0 0 0 2px #111}
+.uso-dia[tabindex]:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.uso-escala .it{display:inline-flex;align-items:center;gap:6px;margin-right:14px;white-space:nowrap}
+.uso-escala .uso-dia-sw{width:14px;height:14px;border-radius:4px}
+.uso-escala .hoje-sw{background:#fff;box-shadow:inset 0 0 0 2px #111}
+.uso-escala{display:flex;align-items:center;gap:6px 0;flex-wrap:wrap;font-size:12px;color:var(--viz-ink2);margin-top:14px}
+.uso-escala i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.uso-escala .rot{margin-left:10px}
+.uso-aviso{max-width:620px;margin:48px auto;background:#fff;border:1px solid var(--borda);border-radius:16px;box-shadow:none;padding:24px 26px;font-size:13.5px;color:var(--viz-ink2);line-height:1.55}
+.uso-aviso button{margin-top:14px}
+.uso-tip{position:fixed;z-index:300;pointer-events:none;background:#fff;border:1px solid #e3e9f2;
+  box-shadow:0 12px 32px rgba(16,42,84,.16),0 2px 6px rgba(16,42,84,.08);border-radius:12px;padding:10px 13px 11px;
+  font-size:12px;line-height:1.5;color:var(--viz-ink2);min-width:160px;max-width:290px;display:none;animation:usotip .14s ease-out}
+.uso-tip .tv{font-size:17px;font-weight:700;color:var(--viz-ink);margin-bottom:3px;display:flex;align-items:center;gap:8px}
+.uso-tip .tv::before{content:"";width:12px;height:3px;border-radius:2px;background:var(--viz-1);flex:none}   /* a chave é um TRAÇO, não caixa */
+.uso-tip .tk{font-weight:600;color:var(--viz-ink)}
+@keyframes usotip{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.uso-recarregando{opacity:.55;transition:opacity .2s}
+/* ===== MOVIMENTO E ACABAMENTO "estilo Flourish" (06/10/2026, pedido do usuário) ======================
+   Entra animado — colunas crescem da base, barras crescem e TROCAM DE LUGAR deslizando, números
+   contam, minigráficos se desenham, o calendário surge em sequência — e, ao trocar período ou pessoa,
+   cada marca parte do valor ANTERIOR. Anotações na própria figura (média e pico). Tudo some com o
+   "menos movimento" do Windows. A classe uso-anima só vale no render que MUDOU o recorte. */
+.uso-chart .band{fill:var(--viz-1);opacity:0;transition:opacity .15s}
+.uso-chart .band.on{opacity:.07}
+.uso-chart .ref{stroke:var(--viz-ink);stroke-width:1;stroke-dasharray:4 3;opacity:.5;shape-rendering:crispEdges}
+.uso-chart .reft{fill:var(--viz-ink);font:700 11px var(--f)}
+.uso-chart .reftk{fill:var(--viz-muted);font:600 10.5px var(--f)}
+.uso-chart .pk{fill:var(--viz-ink);font:700 11.5px var(--f)}
+.uso-anima .uso-chart .ref,.uso-anima .uso-chart .anot{animation:usofade .45s .55s both}
+.uso-anima .uso-kpi{animation:usosobe .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--k,0)*55ms)}
+.uso-anima .uso-kpi svg .rv{transform:scaleX(0);animation:usorevela 1s .2s cubic-bezier(.22,1,.36,1) forwards}
+.uso-anima .uso-kpi svg .pt{animation:usofade .3s 1s both}
+.uso-anima .uso-dia{animation:usopop .42s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+.uso-acao{transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .15s}
+.uso-acao .fill{transition:width .75s cubic-bezier(.22,1,.36,1)}
+.uso-acoes.foco .uso-acao{opacity:.45}
+.uso-acoes.foco .uso-acao.on{opacity:1}
+.uso-acao .n small{font-weight:600;color:var(--viz-muted);margin-left:7px;font-size:11.5px}
+.uso-dia[tabindex]{transition:transform .15s,box-shadow .15s}
+.uso-dia[tabindex]:hover{transform:scale(1.12);box-shadow:0 6px 14px rgba(16,42,84,.2);position:relative;z-index:1}
+@keyframes usofade{from{opacity:0}to{opacity:1}}
+@keyframes usosobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes usorevela{to{transform:scaleX(1)}}
+@keyframes usopop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.uso-view *,.uso-tip{animation:none!important;transition:none!important}}
+@media (max-width:1180px){.uso-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.uso-kpi.hero{grid-column:1/-1}
+  .uso-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.uso-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .uso-filtros select{min-width:0;width:100%}.uso-filtros label{width:100%}.uso-kpi.hero .v{font-size:40px}}
+@media (prefers-reduced-motion:reduce){.uso-view *{transition:none!important}}
+.uso-hero{padding:40px 0 28px}
+.uso-hero .det-nome{margin-top:10px}
+.uso-hero .uso-sub{font-size:14px;margin-top:8px;color:var(--tinta2)}
+.uso-hero .uso-filtros{margin:22px 0 0}
+.uso-hero a.uso-link{display:inline-flex;align-items:center}
+.uso-acoes-pessoa{margin-top:10px;font-size:14px}
+.modo{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:#262626}
+.modo a{display:inline-flex;align-items:center;min-height:34px;padding:0 18px;border-radius:999px;color:#C9C9C6;font-size:13px;font-weight:500}
+.modo a:hover{color:#fff;text-decoration:none}
+.modo a[aria-current="page"]{background:#fff;color:#111}
+/* tela estreita: a hora da leitura desce, e Atualizar e ⚙ ficam na linha do filtro */
+@media (max-width:1180px){.faixa-topo .leitura{order:9;flex-basis:100%;margin-top:-4px}}
+.usu{cursor:pointer;border-radius:4px}
+.usu b{text-decoration:underline;text-decoration-color:var(--borda2);text-underline-offset:3px}
+.usu:hover b{color:var(--link);text-decoration-color:currentColor}
+.u-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
+.u-num .uso-kpi{border-radius:var(--r-md)}
+.u-num .uso-kpi .v{font-size:32px}
+.u-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.u-cab .seg{flex-wrap:wrap;max-width:100%;border-radius:20px}
+.mov{width:100%;border-collapse:collapse;font-size:14px}
+.mov th{text-align:left;font:600 11px/1.3 var(--f);letter-spacing:.1em;text-transform:uppercase;color:var(--tinta3);padding:8px 10px;border-bottom:1px solid var(--borda)}
+.mov td{padding:11px 10px;border-bottom:1px solid var(--borda);vertical-align:top}
+.mov tr.dia td{background:var(--painel);font:600 12px/1.3 var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--tinta2);padding:8px 10px}
+.mov .oc{display:flex;gap:8px;align-items:flex-start}
+.mov details{margin-top:6px}
+.mov details summary{cursor:pointer;color:var(--link);font-size:12.5px}
+.mov pre{margin:8px 0 0;padding:10px 12px;border-radius:10px;background:var(--painel);font:12px/1.5 var(--fm);white-space:pre-wrap;word-break:break-word}
+.mov .ponto{flex:none;width:8px;height:8px;margin:7px 4px 0;border-radius:50%;background:var(--borda2)}
+@media (max-width:760px){.mov thead{display:none}.mov tr{display:flex;flex-wrap:wrap;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--borda)}
+  .mov td{border:0;padding:0}.mov td.m-oc{flex:1 1 100%;order:-1}.mov tr.dia{padding:0}.mov tr.dia td{flex:1;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -418,6 +603,7 @@ th:last-child,td:last-child{padding-right:0}
     <header class="topo" id="topo">
       <img class="logo" alt="Via Pajuçara" width="83" height="32" src="data:image/png;base64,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">
       <span class="marca-nome" id="marcaNome">Monitoramento de Sistemas</span>
+      <nav class="modo" aria-label="Ver logs ou uso"><a id="modoLogs" href="#" aria-current="page">Logs</a><a id="modoUso" href="#uso">Uso</a></nav>
       <span class="rot leitura" id="leitura" aria-live="polite">—</span>
       <button class="btn" id="atualizar" type="button"><svg class="lu" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/> <path d="M8 16H3v5"/></svg>Atualizar</button>
       <details class="ajuste" id="ajuste"><summary title="Configurações do painel" aria-label="Configurações do painel"><svg class="lu" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></summary>
@@ -618,7 +804,7 @@ function evento(s, m, quando, tipo, nivel, titulo, detalhe, cat, usuario) {
 function lerConfig() { try { const c = JSON.parse(localStorage.getItem(CFG_CHAVE) || "null"); return c && c.url && c.chave ? c : null; } catch (e) { return null; } }
 function salvarConfig(c) { try { localStorage.setItem(CFG_CHAVE, JSON.stringify(c)); return true; } catch (e) { return false; } }
 async function carregar() {
-  if (MODO === "exemplo") { AGORA = new Date(2026, 11, 1, 9, 42, 0); return gerar(); }
+  if (MODO === "exemplo") { AGORA = new Date(2026, 11, 1, 9, 42, 0); USO_BRUTO = gerarUso(); USO_ERRO = ""; return gerar(); }
   let url = "/api/eventos";
   if (!PELO_SERVIDOR) {
     const cfg = lerConfig();
@@ -636,6 +822,7 @@ async function carregar() {
     const j = await r.json();
     if (j.erro) throw new Error(j.erro);
     AGORA = new Date();
+    USO_BRUTO = Array.isArray(j.uso) ? j.uso : null; USO_ERRO = j.usoErro || "";
     // uma linha com repeticoes = N conta como N ocorrências (o vp_log junta as repetições de 10 min)
     const out = [];
     for (const e of (j.eventos || [])) {
@@ -797,7 +984,7 @@ function agrupa(evs) {
   }
   return [...m.values()].sort((a, b) => b.ev.length - a.ev.length || b.ev[b.ev.length - 1].quando - a.ev[a.ev.length - 1].quando);
 }
-const quem = (u, m) => { const n = nomeUsu(u, m); return n ? `<b>${esc(n)}</b> <span class="nw quieto">${esc(m)}</span>` : `<span class="nw">${esc(m)}</span>`; };
+const quem = (u, m) => { const n = nomeUsu(u, m); return n ? `${linkUsu(n)} <span class="nw quieto">${esc(m)}</span>` : `<span class="nw">${esc(m)}</span>`; };
 function listaMaq(maq) {
   const porVer = new Map();
   for (const [m, v] of maq) { if (!porVer.has(v)) porVer.set(v, []); porVer.get(v).push(m); }
@@ -850,6 +1037,653 @@ function barras(pts, max, { id = "", titulo = true, valores = true, semNormal = 
 }
 const segPer = () => `<div class="seg" role="group" aria-label="Período dos gráficos">${Object.keys(PERIODOS).map((k) => `<button type="button" data-per="${k}" aria-pressed="${k === PER}">${PERIODOS[k].nome}</button>`).join("")}</div>`;
 const legenda = () => `<div class="legenda"><span><i class="lg-b"></i>dentro do esperado</span><span><i class="lg-b alto"></i>acima de 2× o normal</span><span><i class="lg-n"></i>o normal</span></div>`;
+
+/* ================================================================ USO DOS MONITORES
+   Porte da aba "Uso" do Monitor ACO e do Monitor CRC (03/12/2026). Os números vêm das planilhas de uso
+   dos dois (o doGet do criar_form_logs.gs manda em `uso`), sem a conta do SSW: a pessoa é o usuário do
+   Windows, o mesmo dos logs. */
+let USO_BRUTO = null, USO_ERRO = "";      // null = o App da Web ainda não manda o uso
+const USO_CURTO = { "SIS-031": "ACO", "SIS-015": "CRC" };
+const USO_F = { dias: 30, pessoa: "", sis: "" };
+const USOV = (() => {
+const $=s=>document.querySelector(s);
+const pad2=n=>String(n).padStart(2,'0');
+const hojeISO=()=>AGORA.getFullYear()+'-'+pad2(AGORA.getMonth()+1)+'-'+pad2(AGORA.getDate());
+const USO={linhas:[],assin:''};
+let USO_DIAS_TODOS=false, USO_ORD={col:'minutos',dir:-1}, USO_ULT_PESSOA='';
+const USO_ACOES=[['entregas','Extrações de entregas','SIS-031'],['coletas','Extrações de coletas','SIS-031'],['r102','Refresh 102','SIS-015'],
+  ['preag','Consultas de pré-agendados','SIS-015'],['emails','E-mails abertos'],['excels','Excel baixados'],['outras','Outras ações'],['aberturas','Aberturas do Monitor']];
+const USO_CAL_LIM=[15,60,120,240];   // min/dia: 1–15 · 16–60 · 61–120 · 121–240 · 240+  (os 5 degraus da rampa)
+const usoExtr=r=>r.entregas+r.coletas+r.r102+r.preag;
+const usoSomaExtr=rs=>rs.reduce((a,r)=>a+usoExtr(r),0);
+function usoExtrTexto(rows){
+  const s=k=>rows.reduce((a,r)=>a+r[k],0);
+  if(USO_F.sis==='SIS-031')return `${usoN(s('entregas'))} entregas · ${usoN(s('coletas'))} coletas`;
+  if(USO_F.sis==='SIS-015')return `${usoN(s('r102'))} Refresh 102 · ${usoN(s('preag'))} pré-agendados`;
+  return `${usoN(s('entregas')+s('coletas'))} do ACO · ${usoN(s('r102')+s('preag'))} do CRC`;
+}
+// "usou" = ação de PESSOA no dia (a atualização automática do vigia não conta)
+function usoAtivo(r){ return r.minutos>0||r.aberturas>0||usoExtr(r)>0||r.emails>0||r.excels>0||r.outras>0; }
+function usoNormaliza(lista){
+  const n=v=>{ const x=Number(String(v==null?'':v).replace(',','.')); return isFinite(x)?x:0; };
+  const t=v=>String(v==null?'':v).trim();
+  const d=v=>{ const s=t(v); let m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(s); if(m)return m[3]+'-'+pad2(+m[2])+'-'+pad2(+m[1]);
+    m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s); return m?m[0]:''; };
+  const hm=v=>{ const m=/(\d{1,2}):(\d{2})/.exec(t(v)); return m?pad2(+m[1])+':'+m[2]:''; };
+  return (lista||[]).map(l=>{
+    const win=t(l.usuario_windows).toLowerCase(), pc=t(l.computador).toUpperCase();
+    return {sistema:t(l.sistema),data:d(l.data),nome:win||(pc?pc+' (sem usuário)':'(sem identificação)'),chave:win||('?'+pc.toLowerCase()),pc,
+      versao:t(l.versao).replace(/^v:/,''),primeiro:d(l.primeiro_uso),ini:hm(l.hora_inicio),fim:hm(l.hora_fim),minutos:n(l.minutos_ativos),
+      aberturas:n(l.aberturas),entregas:n(l.extracoes_entregas),coletas:n(l.extracoes_coletas),r102:n(l.extracoes_102),preag:n(l.consultas_preag),
+      emails:n(l.emails),excels:n(l.excels),outras:n(l.outras_acoes),auto:n(l.atualizacoes_automaticas)};
+  }).filter(r=>r.data&&USO_CURTO[r.sistema]);
+}
+function todasLinhas(){ return usoNormaliza(USO_BRUTO).filter(r=>MOSTRA_MANUT||!MAQUINAS_FORA.has(r.pc)); }
+function usoN(n){ return Number(n||0).toLocaleString('pt-BR'); }
+function usoFmtMin(m){ m=Math.round(m||0); if(m<60)return m+' min'; const h=Math.floor(m/60),r=m%60; return h+' h'+(r?' '+pad2(r)+' min':''); }
+function usoBR(iso){ if(!iso)return '—'; const p=iso.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function usoCurta(iso){ const p=iso.split('-'); return p[2]+'/'+p[1]; }
+function usoDt(iso){ const p=iso.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function usoAddDias(iso,k){ const x=usoDt(iso); x.setDate(x.getDate()+k); return x.getFullYear()+'-'+pad2(x.getMonth()+1)+'-'+pad2(x.getDate()); }
+function usoDiaSem(iso){ return ['dom','seg','ter','qua','qui','sex','sáb'][usoDt(iso).getDay()]; }
+function usoDifDias(a,b){ return Math.round((usoDt(b)-usoDt(a))/86400000); }
+function usoEscala(max){ if(!(max>0))return {top:10,passo:2.5};
+  for(let p=Math.pow(10,Math.floor(Math.log10(max/5))-1);;p*=10)
+    for(const m of [1,2,2.5,5]){ const passo=m*p, n=Math.ceil(max/passo-1e-9); if(n<=5)return {top:n*passo,passo}; } }
+function usoJanela(){
+  const fim=hojeISO();
+  if(USO_F.dias>0)return {ini:usoAddDias(fim,-(USO_F.dias-1)),fim};
+  const ds=(USO.linhas||[]).map(r=>r.data).filter(Boolean).sort();
+  return {ini:ds[0]&&ds[0]<fim?ds[0]:fim,fim};
+}
+// dica: o VALOR na frente, o rótulo depois (skill de dataviz); texto sempre por textContent
+function usoTip(e,linhas,ancora){
+  const t=$('#usoTip'); if(!t)return; t.textContent='';
+  linhas.filter(Boolean).forEach((s,i)=>{ const d=document.createElement('div'); d.className=i===0?'tv':(i===1?'tk':'');
+    d.textContent=s; t.appendChild(d); });
+  t.style.display='block';
+  let x,y; if(e&&e.type!=='focus'&&e.clientX!=null){x=e.clientX;y=e.clientY;}
+  else{ const r=(ancora||e.target).getBoundingClientRect(); x=r.left+r.width/2; y=r.top; }
+  const w=t.offsetWidth,h=t.offsetHeight; let L=x+14,T=y-h-12;
+  if(L+w>innerWidth-8)L=x-w-14; if(T<8)T=y+18;
+  t.style.left=Math.max(8,L)+'px'; t.style.top=Math.max(8,T)+'px';
+}
+function usoTipFora(){ const t=$('#usoTip'); if(t)t.style.display='none'; }
+const USO_NS='http://www.w3.org/2000/svg';
+function usoSvg(tag,at){ const e=document.createElementNS(USO_NS,tag); for(const k in at)e.setAttribute(k,at[k]); return e; }
+// MOVIMENTO (06/10/2026 — pedido do usuário: "algo do tipo do Flourish"): entra animado e, ao trocar o
+// recorte, cada marca parte do valor ANTERIOR (guardado em USO_ANT por chave: dia, ação, bloco). Só
+// anima quando o recorte MUDA (período, pessoa, dados novos) — redimensionar a janela ou ordenar a
+// tabela redesenha parado. Windows com "menos movimento" ligado: nada se mexe.
+const USO_MOV=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+let USO_ANIMA=false;
+const USO_ANT={sig:'',col:{},acao:{},kpi:{}};
+const usoEase=k=>1-Math.pow(1-k,3);   // desacelera ao chegar (cubic-out)
+// anima de 0 a 1 em `ms` chamando passo(f); parado (sem animar) vai direto ao fim
+function usoTween(ms,passo){
+  if(!(USO_MOV&&USO_ANIMA)){ passo(1); return; }
+  const t0=performance.now();
+  requestAnimationFrame(function f(t){ const k=Math.min(1,(t-t0)/ms); passo(usoEase(k)); if(k<1)requestAnimationFrame(f); });
+}
+
+function usoRender(){
+  usoTipFora();
+  usoSelectPessoas(USO.linhas);
+  const sig=[USO_F.dias,USO_F.sis,USO_F.pessoa,USO.assin].join('|');
+  USO_ANIMA=sig!==USO_ANT.sig; USO_ANT.sig=sig;            // anima só quando o RECORTE mudou
+  $('#usoCorpo').classList.toggle('uso-anima',USO_ANIMA&&USO_MOV);
+  const todas=USO.linhas, jan=usoJanela(), p=USO_F.pessoa;
+  const rows=todas.filter(r=>r.data>=jan.ini&&r.data<=jan.fim&&(!p||r.chave===p));
+  let prev=null;
+  if(USO_F.dias>0){ const pi=usoAddDias(jan.ini,-USO_F.dias), pf=usoAddDias(jan.ini,-1);
+    prev=todas.filter(r=>r.data>=pi&&r.data<=pf&&(!p||r.chave===p)); }
+  const per=USO_F.dias>0?`Últimos ${USO_F.dias} dias (${usoBR(jan.ini)} a ${usoBR(jan.fim)})`:`Desde o 1º registro (${usoBR(jan.ini)})`;
+  $('#usoSub').textContent=per+(MODO==='exemplo'?' · dados de exemplo':'');
+  usoKpis(rows,prev,jan);
+  usoPessoaCard(p?todas.filter(r=>r.chave===p):null,rows,jan);
+  usoDias(rows,jan);
+  usoAcoes(rows);
+  if(p)usoTabelaDias(rows); else usoTabelaPessoas(todas,rows);
+}
+function usoSelectPessoas(todas){
+  const sel=$('#usoPessoa'); const m={};
+  todas.forEach(r=>{ m[r.chave]=r.nome; });
+  if(USO_F.pessoa&&!m[USO_F.pessoa])m[USO_F.pessoa]=USO_F.pessoa;   // sem registro no monitor filtrado: segue escolhida
+  const chaves=Object.keys(m).sort((a,b)=>m[a].localeCompare(m[b],'pt-BR'));
+  const assin=chaves.join('|');
+  if(sel.dataset.assin!==assin){
+    sel.textContent=''; const o0=document.createElement('option'); o0.value=''; o0.textContent='Todos os colaboradores'; sel.appendChild(o0);
+    chaves.forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=m[k]; sel.appendChild(o); });
+    sel.dataset.assin=assin;
+  }
+  if(USO_F.pessoa&&!m[USO_F.pessoa])USO_F.pessoa='';
+  sel.value=USO_F.pessoa;
+}
+// série do tempo: por DIA até 92 dias; acima disso por SEMANA (o rótulo do título diz qual)
+function usoSerie(rows,jan){
+  const span=usoDifDias(jan.ini,jan.fim)+1, semanal=span>92, B=[], idx={};
+  if(!semanal){ for(let d=jan.ini;d<=jan.fim;d=usoAddDias(d,1)){ idx[d]=B.length;
+      B.push({ini:d,fim:d,rot:usoCurta(d),tip:usoDiaSem(d)+' '+usoBR(d),v:0,extr:0,emails:0,excels:0,p:new Set()}); } }
+  else{ let d=usoAddDias(jan.ini,-((usoDt(jan.ini).getDay()+6)%7));
+    while(d<=jan.fim){ const f=usoAddDias(d,6); for(let k=0;k<7;k++)idx[usoAddDias(d,k)]=B.length;
+      B.push({ini:d,fim:f,rot:usoCurta(d),tip:'semana de '+usoBR(d),v:0,extr:0,emails:0,excels:0,p:new Set()}); d=usoAddDias(d,7); } }
+  rows.forEach(r=>{ const i=idx[r.data]; if(i==null)return; const b=B[i]; b.v+=r.minutos; b.extr+=usoExtr(r);
+    b.emails+=r.emails; b.excels+=r.excels; if(usoAtivo(r))b.p.add(r.chave); });
+  B.forEach(b=>{ b.extra=[b.p.size?(b.p.size===1?'1 colaborador':b.p.size+' colaboradores'):'ninguém usou']; });
+  B.semanal=semanal; return B;
+}
+function usoKpis(rows,prev,jan){
+  const box=$('#usoKpis'); box.textContent='';
+  const soma=(rs,k)=>rs.reduce((a,r)=>a+(r[k]||0),0);
+  const ativos=rows.filter(usoAtivo);
+  const pDiaAnt=prev?new Set(prev.filter(usoAtivo).map(r=>r.chave+'|'+r.data)).size:0;
+  const pDia=new Set(ativos.map(r=>r.chave+'|'+r.data)), pess=new Set(ativos.map(r=>r.chave));
+  const min=soma(rows,'minutos'), ext=usoSomaExtr(rows);
+  // variação: a PÍLULA leva só o número ("▲ 13%"); a base da comparação vem ao lado, em cinza. Com pouco
+  // histórico a conta explode ("▲ 8.367%"): de 10 vezes para cima, "▲ 84×" lê melhor.
+  const vs=USO_F.dias>0?`vs ${USO_F.dias} dias anteriores`:'';
+  const delta=(a,b)=>{ if(!prev)return null; if(!b)return a?{t:'▲ novo',vs:'no período',up:true}:null;
+    const r=a/b, x=Math.round((r-1)*100);
+    if(r>=10)return {t:`▲ ${usoN(Math.round(r))}×`,vs,up:true};
+    return x>0?{t:`▲ ${x}%`,vs,up:true}:(x<0?{t:`▼ ${Math.abs(x)}%`,vs,up:false}:{t:'= igual',vs,up:false}); };
+  const serie=usoSerie(rows,jan);
+  // num = o valor (para CONTAR até ele), fmt = como escrever; null = sem valor ("—")
+  const T=[{hero:true,l:'Minutos ativos',num:min,fmt:usoFmtMin,d:delta(min,prev?soma(prev,'minutos'):0),spark:serie.map(s=>s.v),
+    s:'tempo com o Monitor à vista e alguém mexendo nele'}];
+  if(USO_F.pessoa){
+    const nd=usoDifDias(jan.ini,jan.fim)+1;
+    T.push({l:'Dias de uso',num:pDia.size,fmt:usoN,s:`de ${usoN(nd)} dias no período`,d:delta(pDia.size,pDiaAnt)});
+    T.push({l:'Média por dia de uso',num:pDia.size?min/pDia.size:null,fmt:usoFmtMin,s:'nos dias em que usou'});
+  }else{
+    T.push({l:'Colaboradores ativos',num:pess.size,fmt:usoN,s:`de ${usoN(new Set(USO.linhas.map(r=>r.chave)).size)} com registro`,
+      spark:serie.map(s=>s.p.size)});
+    T.push({l:'Dias de uso',num:pDia.size,fmt:usoN,s:pDia.size?`média de ${usoFmtMin(min/pDia.size)} por dia`:'pessoa × dia',d:delta(pDia.size,pDiaAnt)});
+  }
+  T.push({l:USO_F.sis==='SIS-031'?'Extrações':'Consultas ao SSW',num:ext,fmt:usoN,s:usoExtrTexto(rows),d:delta(ext,prev?usoSomaExtr(prev):0),spark:serie.map(s=>s.extr)});
+  T.push({l:'E-mails abertos',num:soma(rows,'emails'),fmt:usoN,d:delta(soma(rows,'emails'),prev?soma(prev,'emails'):0),spark:serie.map(s=>s.emails)});
+  T.push({l:'Excel baixados',num:soma(rows,'excels'),fmt:usoN,d:delta(soma(rows,'excels'),prev?soma(prev,'excels'):0),spark:serie.map(s=>s.excels)});
+  const ant=USO_ANT.kpi, novo={};
+  T.forEach((k,i)=>{
+    const c=document.createElement('div'); c.className='uso-kpi'+(k.hero?' hero':''); c.style.setProperty('--k',i);
+    const l=document.createElement('div'); l.className='l'; l.textContent=k.l; c.appendChild(l);
+    const v=document.createElement('div'); v.className='v'; c.appendChild(v);
+    // escreve o valor; no herói "234 h 16 min" -> horas grandes, minutos menores
+    const pinta=x=>{ const t=x==null?'—':k.fmt(Math.round(x)); const mm=k.hero&&/^(\d[\d.]* h)( \d+ min)$/.exec(t);
+      if(mm){ v.textContent=mm[1]; const sm=document.createElement('small'); sm.textContent=mm[2]; v.appendChild(sm); }
+      else v.textContent=t; };
+    // CONTA do valor anterior (ou de 0) até o novo — o rótulo final é sempre o valor exato
+    if(k.num==null)pinta(null);
+    else{ const de=ant[k.l]!=null?ant[k.l]:0; usoTween(750,f=>pinta(f>=1?k.num:de+(k.num-de)*f)); novo[k.l]=k.num; }
+    if(k.d){ const d=document.createElement('div'); d.className='dl';
+      const pl=document.createElement('span'); pl.className='d'+(k.d.up?' up':''); pl.textContent=k.d.t; d.appendChild(pl);
+      if(k.d.vs){ const b=document.createElement('span'); b.className='dvs'; b.textContent=k.d.vs; d.appendChild(b); }
+      c.appendChild(d); }
+    if(k.s){ const s=document.createElement('div'); s.className='s'; s.textContent=k.s; c.appendChild(s); }
+    if(k.spark&&k.spark.length>1)c.appendChild(usoSpark(k.spark));
+    box.appendChild(c);
+  });
+  USO_ANT.kpi=novo;
+}
+// minigráfico do herói: tendência na cor de fundo (de-ênfase), só o último ponto na cor de destaque
+let USO_SPARK_N=0;   // ids únicos dos recortes (um por minigráfico)
+function usoSpark(vals){
+  const W=300,H=34,mx=Math.max(1,...vals), n=vals.length;
+  const pts=vals.map((v,i)=>[(i/(n-1))*W, H-3-(v/mx)*(H-8)]);
+  const svg=usoSvg('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none','aria-hidden':'true'});
+  // o traço "se desenha" da esquerda para a direita por um RECORTE que cresce (CSS usorevela). Até
+  // 06/10/2026 era tracejado com pathLength=1: com o traço sem escala (non-scaling-stroke) o Chromium
+  // mede o tracejado em pixels de tela e o comprimento no desenho — esticado (o KPI de destaque ocupa a
+  // linha toda abaixo de 1180 px), a linha ficava tracejada ou cortada depois da animação
+  const id='usoRev'+(++USO_SPARK_N), cp=usoSvg('clipPath',{id:id});
+  cp.appendChild(usoSvg('rect',{class:'rv',x:-8,y:-8,width:W+16,height:H+16})); svg.appendChild(cp);
+  svg.appendChild(usoSvg('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',class:'ln',
+    'clip-path':'url(#'+id+')',stroke:'var(--viz-spark)','stroke-width':1.5,'stroke-linejoin':'round','stroke-linecap':'round','vector-effect':'non-scaling-stroke'}));
+  // o ponto final: traço de comprimento ZERO com ponta redonda = círculo em pixels de tela, em qualquer
+  // largura (um <circle> num desenho esticado virava elipse achatada); anel branco + miolo
+  const u=pts[n-1], g=usoSvg('g',{class:'pt'});
+  [[11,'#fff'],[7,'var(--viz-1)']].forEach(([w,c])=>g.appendChild(usoSvg('line',{x1:u[0],y1:u[1],x2:u[0],y2:u[1],
+    stroke:c,'stroke-width':w,'stroke-linecap':'round','vector-effect':'non-scaling-stroke'})));
+  svg.appendChild(g);
+  return svg;
+}
+function usoDias(rows,jan){
+  const el=$('#usoDias'), serie=usoSerie(rows,jan), tot=serie.reduce((a,s)=>a+s.v,0);
+  $('#usoDiasTit').textContent='Minutos ativos por '+(serie.semanal?'semana':'dia');
+  let pico=null; serie.forEach(s=>{ if(!pico||s.v>pico.v)pico=s; });
+  const comV=serie.filter(s=>s.v>0), med=comV.length?comV.reduce((a,s)=>a+s.v,0)/comV.length:0;
+  // a frase do título diz a CONCLUSÃO (estilo Flourish), com os números em destaque
+  const cap=$('#usoDiasCap'); cap.textContent='';
+  if(tot){ const un=serie.semanal?'semana':'dia';
+    [['Total '],[usoFmtMin(tot),1],[' · média de '],[usoFmtMin(med),1],[` por ${un} com uso · pico ${serie.semanal?'na ':'em '}${pico.tip} (`],
+     [usoFmtMin(pico.v),1],[')']].forEach(([t,neg])=>{ const e=document.createElement(neg?'b':'span'); e.textContent=t; cap.appendChild(e); }); }
+  el.textContent='';
+  if(!tot){ const v=document.createElement('div'); v.className='uso-vazio';
+    v.textContent=rows.some(usoAtivo)?'Houve uso, mas sem minutos registrados nesses dias.'
+      :'Sem uso registrado no período.'; el.appendChild(v); USO_ANT.col={}; }
+  else usoColunas(el,serie,med);
+  // a TABELA equivalente do gráfico (acessível; abre pelo "Ver tabela")
+  const tb=$('#usoDiasTab'); tb.textContent='';
+  const t=document.createElement('table'); t.className='uso-tab';
+  t.innerHTML='<thead><tr><th scope="col"><button type="button" tabindex="-1">'+(serie.semanal?'Semana':'Dia')+'</button></th>'
+    +'<th scope="col" class="num"><button type="button" tabindex="-1">Minutos</button></th>'
+    +'<th scope="col" class="num"><button type="button" tabindex="-1">Colaboradores</button></th></tr></thead>';
+  const bd=document.createElement('tbody');
+  serie.slice().reverse().forEach(s=>{ const tr=document.createElement('tr');
+    [s.tip,usoFmtMin(s.v),usoN(s.p.size)].forEach((x,i)=>{ const td=document.createElement('td'); if(i)td.className='num'; td.textContent=x; tr.appendChild(td); });
+    bd.appendChild(tr); });
+  t.appendChild(bd); tb.appendChild(t);
+}
+// colunas: ≤24px, ponta arredondada 4px e base reta, 2px de folga entre vizinhas, grade fina sólida,
+// eixo em HORAS quando o pico passa de 2 h; rótulo SÓ no pico e a linha da MÉDIA (dias com uso) como
+// anotação. Ao trocar o recorte, cada coluna cresce do valor que o MESMO dia tinha antes (ou da base),
+// em cascata. A área de acerto é a FAIXA inteira (maior que a barra), que se acende sob o ponteiro;
+// cada faixa com valor recebe foco por teclado com a mesma dica do mouse.
+function usoColunas(el,serie,med){
+  const temMed=med>0&&serie.filter(s=>s.v>0).length>=2;     // a média ganha uma margem à DIREITA para o rótulo
+  const W=Math.max(320,Math.floor(el.getBoundingClientRect().width||640)),H=246,pl=54,pr=temMed?82:8,pt=22,pb=28;
+  const pw=W-pl-pr, ph=H-pt-pb, n=Math.max(1,serie.length), base=pt+ph;
+  const max=Math.max(0,...serie.map(s=>s.v)), emH=max>=120;
+  const esc=usoEscala(emH?max/60:max), top=emH?esc.top*60:esc.top, passo=emH?esc.passo*60:esc.passo;
+  const tick=v=>!v?'0':(emH?usoN(Math.round(v/60*100)/100)+' h':usoN(Math.round(v))+' min');
+  const svg=usoSvg('svg',{viewBox:`0 0 ${W} ${H}`,width:W,height:H,role:'img',
+    'aria-label':`Minutos ativos: ${serie.length} ${serie.semanal?'semanas':'dias'} no gráfico, total ${usoFmtMin(serie.reduce((a,s)=>a+s.v,0))}`});
+  el.appendChild(svg);                                  // já no DOM: os rótulos das anotações são MEDIDOS
+  for(let v=0;v<=top+1e-9;v+=passo){ const y=base-(v/top)*ph;
+    svg.appendChild(usoSvg('line',{x1:pl,x2:W-pr,y1:y,y2:y,class:v?'grid':'base'}));
+    const tx=usoSvg('text',{x:pl-8,y:y+4,'text-anchor':'end',class:'tick'}); tx.textContent=tick(v); svg.appendChild(tx); }
+  const band=pw/n, bw=Math.max(2,Math.min(24,band-2)), saltoX=Math.max(1,Math.ceil(n/Math.max(1,Math.floor(pw/58))));
+  const alt=v=>v>0?Math.max(2,(v/top)*ph):0;
+  const gB=usoSvg('g',{}), g=usoSvg('g',{}); svg.appendChild(gB); svg.appendChild(g);
+  const ant=USO_ANT.col, barras=[];
+  serie.forEach((s,i)=>{
+    gB.appendChild(usoSvg('rect',{x:pl+i*band,y:pt,width:band,height:ph,class:'band','data-i':i}));
+    const p=usoSvg('path',{class:'bar','data-i':i}); g.appendChild(p);
+    // parte da altura que o MESMO dia tinha — limitada à área do gráfico (a escala nova pode ser menor)
+    const h1=alt(s.v); barras.push({p,x:pl+i*band+(band-bw)/2,h0:USO_ANIMA?Math.min(ph,alt(ant[s.ini]||0)):h1,h1});
+    if(i%saltoX===0){ const tx=usoSvg('text',{x:pl+i*band+band/2,y:H-8,'text-anchor':'middle',class:'tick'}); tx.textContent=s.rot; svg.appendChild(tx); }
+  });
+  const caminho=(x,h)=>{ if(h<=0.5)return ''; const r=Math.min(4,h,bw/2), y=base-h;
+    return `M${x},${base}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${base}Z`; };
+  const desenha=prog=>barras.forEach((b,i)=>b.p.setAttribute('d',caminho(b.x,b.h0+(b.h1-b.h0)*prog(i))));
+  if(USO_MOV&&USO_ANIMA){ const t0=performance.now(), dur=650, gap=Math.min(14,420/n);   // cascata: ≤ ~1 s no total
+    requestAnimationFrame(function f(t){ let fim=true;
+      desenha(i=>{ const k=Math.min(1,Math.max(0,(t-t0-i*gap)/dur)); if(k<1)fim=false; return usoEase(k); });
+      if(!fim)requestAnimationFrame(f); });
+  }else desenha(()=>1);
+  const novo={}; serie.forEach(s=>{ novo[s.ini]=s.v; }); USO_ANT.col=novo;
+  // ANOTAÇÕES — rótulo seletivo (o pico), nunca em toda coluna; e a linha da média como referência
+  let pico=-1; serie.forEach((s,i)=>{ if(s.v>0&&(pico<0||s.v>serie[pico].v))pico=i; });
+  let pk=null;
+  if(pico>=0){ const cx=pl+pico*band+band/2, cy=base-alt(serie[pico].v)-7;
+    pk=usoSvg('text',{x:cx,y:cy,'text-anchor':'middle',class:'pk anot'}); pk.textContent=usoFmtMin(serie[pico].v); svg.appendChild(pk);
+    const w=pk.getComputedTextLength?pk.getComputedTextLength():40;          // não deixa o rótulo vazar pelas bordas
+    if(cx-w/2<pl)pk.setAttribute('x',pl+w/2); if(cx+w/2>W-pr)pk.setAttribute('x',W-pr-w/2); }
+  if(temMed){   // linha de REFERÊNCIA (tracejada: é limiar, não grade) e o rótulo na margem, fora das barras
+    const y=Math.round(base-(med/top)*ph)+.5;
+    svg.appendChild(usoSvg('line',{x1:pl,x2:W-pr+4,y1:y,y2:y,class:'ref'}));
+    const k=usoSvg('text',{x:W-pr+9,y:y-3,class:'reftk anot'}); k.textContent='média'; svg.appendChild(k);
+    const t=usoSvg('text',{x:W-pr+9,y:y+11,class:'reft anot'}); t.textContent=usoFmtMin(med); svg.appendChild(t); }
+  // camada de acerto (a faixa inteira) por cima de tudo
+  serie.forEach((s,i)=>{
+    const hit=usoSvg('rect',{x:pl+i*band,y:pt,width:band,height:ph,class:'hit'});
+    if(s.v>0){ hit.setAttribute('tabindex','0'); hit.setAttribute('aria-label',`${s.tip}: ${usoFmtMin(s.v)}, ${s.extra[0]}`); }
+    const vsMed=med>0&&s.v>0?(s.v>=med?`▲ ${Math.round((s.v/med-1)*100)}% acima da média`:`▼ ${Math.round((1-s.v/med)*100)}% abaixo da média`):'';
+    const acende=on=>{ el.classList.toggle('foco',on); svg.querySelectorAll('.bar.on,.band.on').forEach(b=>b.classList.remove('on'));
+      if(on)svg.querySelectorAll(`[data-i="${i}"]`).forEach(b=>b.classList.add('on')); };
+    const mostra=e=>{ acende(true); usoTip(e,[usoFmtMin(s.v),s.tip].concat(s.extra,vsMed?[vsMed]:[]),hit); };
+    const some=()=>{ acende(false); usoTipFora(); };
+    hit.addEventListener('pointerenter',mostra); hit.addEventListener('pointermove',mostra); hit.addEventListener('pointerleave',some);
+    hit.addEventListener('focus',mostra); hit.addEventListener('blur',some);
+    svg.appendChild(hit);
+  });
+}
+// ações: categorias NOMINAIS -> uma cor só, ordenadas, valor na ponta + a fatia do total (sem legenda:
+// série única). Ao trocar o recorte, cada barra cresce da largura que tinha e, se a ORDEM muda, a linha
+// DESLIZA até a nova posição (como no "bar chart race" do Flourish). Ponteiro/foco: a linha em foco
+// fica, as outras esmaecem, e a dica repete o valor.
+function usoAcoes(rows){
+  const el=$('#usoAcoes'); el.textContent='';
+  const tot=USO_ACOES.filter(a=>!a[2]||!USO_F.sis||a[2]===USO_F.sis).map(([k,l])=>({l,v:rows.reduce((a,r)=>a+(r[k]||0),0)})).sort((a,b)=>b.v-a.v);
+  const mx=Math.max(1,...tot.map(t=>t.v)), soma=tot.reduce((a,t)=>a+t.v,0), ant=USO_ANT.acao;
+  if(!tot.some(t=>t.v)){ const v=document.createElement('div'); v.className='uso-vazio'; v.textContent='Nenhuma ação registrada no período.'; el.appendChild(v); USO_ANT.acao={}; }
+  else{ const box=document.createElement('div'); box.className='uso-acoes'; const anima=USO_MOV&&USO_ANIMA, linhas=[];
+    tot.forEach((t,pos)=>{ const row=document.createElement('div'); row.className='uso-acao';
+      const pct=soma?Math.round(t.v/soma*100):0, alvo=(t.v/mx*100)+'%';
+      const l=document.createElement('span'); l.textContent=t.l;
+      const trk=document.createElement('span'); trk.className='trk'; const f=document.createElement('i'); f.className='fill';
+      f.style.width=anima?((ant[t.l]?ant[t.l].pct:0)+'%'):alvo; if(!t.v)f.style.minWidth='0'; trk.appendChild(f);
+      const n=document.createElement('span'); n.className='n'; n.textContent=usoN(t.v);
+      if(t.v){ const sm=document.createElement('small'); sm.textContent=pct+'%'; n.appendChild(sm); }
+      row.append(l,trk,n); box.appendChild(row);
+      row.tabIndex=t.v?0:-1; row.setAttribute('aria-label',`${t.l}: ${usoN(t.v)} (${pct}% das ações)`);
+      const mostra=e=>{ box.classList.add('foco'); row.classList.add('on');
+        usoTip(e,[usoN(t.v)+(t.v===1?' ação':' ações'),t.l,`${pct}% de todas as ações no período`],row); };
+      const some=()=>{ box.classList.remove('foco'); row.classList.remove('on'); usoTipFora(); };
+      row.addEventListener('pointerenter',mostra); row.addEventListener('pointermove',mostra); row.addEventListener('pointerleave',some);
+      row.addEventListener('focus',mostra); row.addEventListener('blur',some);
+      linhas.push({row,f,alvo,de:ant[t.l]?ant[t.l].pos:null,pos});
+    });
+    el.appendChild(box);
+    if(anima){   // FLIP: começa na posição/largura ANTIGA e, no quadro seguinte, transiciona para a nova
+      const passoY=linhas.length>1?linhas[1].row.offsetTop-linhas[0].row.offsetTop:0;
+      linhas.forEach(x=>{ if(x.de!=null&&x.de!==x.pos){ x.row.style.transition='none'; x.row.style.transform=`translateY(${(x.de-x.pos)*passoY}px)`; } });
+      requestAnimationFrame(()=>requestAnimationFrame(()=>linhas.forEach(x=>{ x.row.style.transition=''; x.row.style.transform=''; x.f.style.width=x.alvo; })));
+    }
+    const novo={}; tot.forEach((t,pos)=>{ novo[t.l]={pos,pct:t.v/mx*100}; }); USO_ANT.acao=novo; }
+  const auto=rows.reduce((a,r)=>a+(r.auto||0),0);
+  const nota=document.createElement('div'); nota.className='uso-nota';
+  nota.textContent=`Atualizações automáticas (vigia): ${usoN(auto)} — rodam sozinhas e não contam como uso.`; el.appendChild(nota);
+}
+function usoCabecalho(t,cols,ordenavel){
+  const th=document.createElement('thead'), tr=document.createElement('tr');
+  cols.forEach(([k,rot,num])=>{ const h=document.createElement('th'); h.scope='col'; if(num)h.className='num';
+    const b=document.createElement('button'); b.type='button'; b.textContent=rot; b.dataset.col=k;
+    if(ordenavel){ if(USO_ORD.col===k)h.setAttribute('aria-sort',USO_ORD.dir<0?'descending':'ascending');
+      b.onclick=()=>{ USO_ORD=USO_ORD.col===k?{col:k,dir:-USO_ORD.dir}:{col:k,dir:num?-1:1}; usoRender();
+        // a tabela é refeita: o foco volta ao MESMO cabeçalho (no teclado, ele caía no fim da página)
+        const nb=$('#usoView').querySelector('th button[data-col="'+k+'"]'); if(nb)nb.focus(); }; }
+    else b.tabIndex=-1;
+    h.appendChild(b); tr.appendChild(h); });
+  th.appendChild(tr); t.appendChild(th);
+}
+// colaboradores: TABELA (são mais de 7). Quem tem histórico mas não usou no período fica no fim,
+// marcado — é exatamente o caso que a gestão quer enxergar ("treinada e parou de usar").
+function usoTabelaPessoas(todas,rows){
+  $('#usoTabTit').textContent='Colaboradores';
+  $('#usoTabCap').textContent='Clique numa linha para ver só essa pessoa · quem não usou no período aparece no fim';
+  const P={};
+  todas.forEach(r=>{ const p=P[r.chave]||(P[r.chave]={chave:r.chave,nome:r.nome,ult:'',desde:'',versao:'',vData:'',dias:new Set(),minutos:0,extr:0,emails:0,excels:0,vers:{}});
+    if(usoAtivo(r)&&r.data>p.ult)p.ult=r.data;
+    const d0=r.primeiro&&r.primeiro<r.data?r.primeiro:r.data; if(!p.desde||d0<p.desde)p.desde=d0;
+    const v=p.vers[r.sistema]; if(!v||r.data>=v.d)p.vers[r.sistema]={d:r.data,v:r.versao}; });
+  rows.forEach(r=>{ const p=P[r.chave]; if(!p)return; if(usoAtivo(r))p.dias.add(r.data);
+    p.minutos+=r.minutos; p.extr+=usoExtr(r); p.emails+=r.emails; p.excels+=r.excels; });
+  const lista=Object.values(P).map(p=>{ const ids=Object.keys(p.vers).sort().reverse();
+    return Object.assign(p,{ndias:p.dias.size,mon:ids.map(i=>USO_CURTO[i]).join(' e '),versao:ids.map(i=>(ids.length>1?USO_CURTO[i]+' ':'')+(p.vers[i].v||'—')).join(' · ')}); });
+  const k=USO_ORD.col, dir=USO_ORD.dir;
+  lista.sort((a,b)=>{ if(!a.ndias!==!b.ndias)return a.ndias?-1:1;
+    const x=a[k],y=b[k]; return (typeof x==='number'?(x-y):String(x).localeCompare(String(y),'pt-BR'))*dir||a.nome.localeCompare(b.nome,'pt-BR'); });
+  const t=$('#usoTab'); t.textContent='';
+  const cols=[['nome','Colaborador',0],['ndias','Dias de uso',1],['minutos','Minutos ativos',1],['extr',USO_F.sis==='SIS-031'?'Extrações':'Consultas SSW',1],
+    ['emails','E-mails',1],['excels','Excel',1],['ult','Último uso',0],['desde','Usa desde',0],['versao','Versão',0]];
+  if(!USO_F.sis)cols.splice(1,0,['mon','Monitor',0]);
+  usoCabecalho(t,cols,true);
+  const mx=Math.max(1,...lista.map(p=>p.minutos)), bd=document.createElement('tbody');
+  if(!lista.length){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length; td.className='uso-vazio';
+    td.textContent='Ainda não há registros de uso.'; tr.appendChild(td); bd.appendChild(tr); }
+  lista.forEach(p=>{
+    const tr=document.createElement('tr'); tr.className='clic'+(p.ndias?'':' inativo'); tr.tabIndex=0;
+    tr.setAttribute('aria-label',`${p.nome}: ${p.ndias} dias de uso, ${usoFmtMin(p.minutos)} — abrir o detalhe`);
+    const td=(txt,num)=>{ const c=document.createElement('td'); if(num)c.className='num'; c.textContent=txt; tr.appendChild(c); return c; };
+    const cn=td(p.nome); cn.classList.add('nome');
+    if(!p.ndias){ const tg=document.createElement('span'); tg.className='uso-tag'; tg.textContent='sem uso no período'; cn.appendChild(tg); }
+    if(!USO_F.sis)td(p.mon);
+    td(usoN(p.ndias),1);
+    const cm=td(usoFmtMin(p.minutos),1); const mt=document.createElement('span'); mt.className='uso-meter'; mt.setAttribute('aria-hidden','true');
+    const fi=document.createElement('i'); fi.style.width=(p.minutos/mx*100)+'%'; mt.appendChild(fi); cm.appendChild(mt);
+    td(usoN(p.extr),1); td(usoN(p.emails),1); td(usoN(p.excels),1);
+    td(p.ult?usoBR(p.ult):'—'); td(p.desde?usoBR(p.desde):'—'); td(p.versao||'—');
+    const abre=()=>{ location.hash='#uso/'+encodeURIComponent(p.chave); };
+    tr.onclick=abre; tr.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abre(); } };
+    bd.appendChild(tr);
+  });
+  t.appendChild(bd);
+}
+// detalhe da pessoa: os DIAS de uso (é também a tabela equivalente do calendário)
+function usoTabelaDias(rows){
+  $('#usoTabTit').textContent='Dias de uso';
+  $('#usoTabCap').textContent='Um dia por linha (somando os computadores, se usou mais de um)';
+  const D={};
+  rows.forEach(r=>{ const c=r.data+(USO_F.sis?'':'|'+r.sistema);
+    const o=D[c]||(D[c]={data:r.data,sis:r.sistema,ini:'',fim:'',minutos:0,entregas:0,coletas:0,r102:0,preag:0,extr:0,emails:0,excels:0,outras:0,ativo:false,versao:'',pcs:new Set()});
+    if(r.ini&&(!o.ini||r.ini<o.ini))o.ini=r.ini; if(r.fim&&r.fim>o.fim)o.fim=r.fim;
+    ['minutos','entregas','coletas','r102','preag','emails','excels','outras'].forEach(k=>{ o[k]+=r[k]; }); o.extr+=usoExtr(r);
+    o.ativo=o.ativo||usoAtivo(r); o.versao=r.versao||o.versao; if(r.pc)o.pcs.add(r.pc); });
+  const lista=Object.values(D).filter(o=>o.ativo).sort((a,b)=>b.data.localeCompare(a.data)||a.sis.localeCompare(b.sis));
+  const t=$('#usoTab'); t.textContent='';
+  const meio=USO_F.sis==='SIS-031'?[['entregas','Entregas'],['coletas','Coletas']]:USO_F.sis==='SIS-015'?[['r102','Refresh 102'],['preag','Pré-agendados']]:[['extr','Consultas SSW']];
+  const cols=[['data','Dia',0],['hor','Início–fim',0],['minutos','Minutos ativos',1],...meio.map(([k,l])=>[k,l,1]),
+    ['emails','E-mails',1],['excels','Excel',1],['outras','Outras',1],['versao','Versão',0],['pc','Computador',0]];
+  if(!USO_F.sis)cols.splice(1,0,['mon','Monitor',0]);
+  usoCabecalho(t,cols,false);
+  const bd=document.createElement('tbody');
+  if(!lista.length){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length; td.className='uso-vazio';
+    td.textContent='Sem uso no período.'; tr.appendChild(td); bd.appendChild(tr); }
+  const mostra=USO_DIAS_TODOS?lista:lista.slice(0,31);
+  mostra.forEach(o=>{ const tr=document.createElement('tr');
+    [[usoDiaSem(o.data)+' '+usoBR(o.data)],...(USO_F.sis?[]:[[USO_CURTO[o.sis]]]),[o.ini?(o.ini+' – '+o.fim):'—'],[usoFmtMin(o.minutos),1],...meio.map(([k])=>[usoN(o[k]),1]),
+     [usoN(o.emails),1],[usoN(o.excels),1],[usoN(o.outras),1],[o.versao||'—'],[[...o.pcs].join(', ')||'—']]
+      .forEach(([x,num])=>{ const td=document.createElement('td'); if(num)td.className='num'; td.textContent=x; tr.appendChild(td); });
+    bd.appendChild(tr); });
+  if(mostra.length<lista.length){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length;
+    const b=document.createElement('button'); b.type='button'; b.className='uso-link';
+    b.textContent=`Mostrar todos os ${usoN(lista.length)} dias`; b.onclick=()=>{ USO_DIAS_TODOS=true; usoTabelaDias(rows); };
+    td.appendChild(b); tr.appendChild(td); bd.appendChild(tr); }
+  t.appendChild(bd);
+}
+function usoPessoaCard(dela,rows,jan){
+  const card=$('#usoPessoaCard');
+  if(!dela){ card.style.display='none'; return; }
+  card.style.display='';
+  $('#usoPessoaNome').textContent='Calendário e dados de '+(dela[0]?dela[0].nome:USO_F.pessoa);
+  let desde='',ult='',vData='',versao=''; const pcs=new Set(), wins=new Set();
+  dela.forEach(r=>{ const d0=r.primeiro&&r.primeiro<r.data?r.primeiro:r.data; if(!desde||d0<desde)desde=d0;
+    if(usoAtivo(r)&&r.data>ult)ult=r.data; if(r.data>=vData){vData=r.data;versao=r.versao;}
+    if(r.pc)pcs.add(r.pc); if(r.win)wins.add(r.win); });
+  const f=$('#usoFatos'); f.textContent='';
+  const fato=(rot,val)=>{ const s=document.createElement('span'); s.appendChild(document.createTextNode(rot+' ')); const b=document.createElement('b'); b.textContent=val; s.appendChild(b); f.appendChild(s); };
+  fato(USO_F.sis?'Usa o Monitor desde':'Usa os monitores desde',desde?usoBR(desde):'—');
+  if(ult){ const h=usoDifDias(ult,hojeISO()); fato('Último uso',usoBR(ult)+(h===0?' (hoje)':h===1?' (ontem)':` (há ${h} dias)`)); }
+  else fato('Último uso','nenhum registrado');
+  fato(pcs.size>1?'Computadores':'Computador',[...pcs].join(', ')||'—');
+  
+  const porSis={}; dela.forEach(r=>{ const v=porSis[r.sistema]; if(!v||r.data>=v.d)porSis[r.sistema]={d:r.data,v:r.versao}; });
+  Object.keys(porSis).sort().reverse().forEach(i=>fato('Versão '+USO_CURTO[i],porSis[i].v||'—'));
+  usoCalendario($('#usoCal'),rows,jan);
+}
+// calendário de uso: UM QUADRO POR MÊS, como calendário de parede (05/10/2026 — o usuário achou o
+// formato "faixa de semanas" confuso: só 3 dias da semana com nome, mês difícil de achar, nenhum
+// número de dia). Cada quadrado mostra o número do dia; a cor (rampa ORDINAL de um tom, validada) é
+// o tempo de uso; o número fica branco ou escuro conforme a cor, para sempre ter contraste; hoje tem
+// contorno. Dias fora do período aparecem apagados, só para o mês ficar completo. Os dias com uso
+// recebem foco por teclado com a mesma dica do mouse; a tabela "Dias de uso" é o equivalente acessível.
+// SÓ DE SEGUNDA A SEXTA (pedido do usuário, 05/10/2026). Uso em fim de semana não some: conta nos
+// totais, está na tabela "Dias de uso" e ganha uma nota embaixo do calendário quando acontece.
+const USO_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const USO_CAL_ROT=['sem uso','até 15 min','15 min a 1 h','1 a 2 h','2 a 4 h','mais de 4 h'];   // = os limites de USO_CAL_LIM
+function usoCalendario(el,rows,jan){
+  el.textContent='';
+  const por={};
+  rows.forEach(r=>{ const o=por[r.data]||(por[r.data]={min:0,ativo:false,ini:'',fim:'',acoes:0});
+    o.min+=r.minutos; o.ativo=o.ativo||usoAtivo(r); if(r.ini&&(!o.ini||r.ini<o.ini))o.ini=r.ini; if(r.fim&&r.fim>o.fim)o.fim=r.fim;
+    o.acoes+=usoExtr(r)+r.emails+r.excels+r.outras; });
+  let ini=jan.ini; const lim=usoAddDias(jan.fim,-370); if(ini<lim)ini=lim;
+  const hoje=hojeISO(), meses=[];
+  for(let y=+ini.slice(0,4),m=+ini.slice(5,7); y<+jan.fim.slice(0,4)||(y===+jan.fim.slice(0,4)&&m<=+jan.fim.slice(5,7)); ){
+    meses.push([y,m]); m++; if(m>12){ m=1; y++; } }
+  const wrap=document.createElement('div'); wrap.className='uso-meses';
+  let fds=0, temHoje=false;                               // dias de fim de semana COM uso no período; hoje está na grade?
+  let seq=0;                                              // ordem de entrada (os dias surgem em sequência, ≤ 0,65 s)
+  meses.forEach(([y,m])=>{
+    const box=document.createElement('div'); box.className='uso-mes';
+    const tit=document.createElement('div'); tit.className='uso-mes-tit'; tit.textContent=USO_MESES[m-1]+' '+y; box.appendChild(tit);
+    const grid=document.createElement('div'); grid.className='uso-mes-grid';
+    ['seg','ter','qua','qui','sex'].forEach(s=>{ const h=document.createElement('div'); h.className='uso-mes-sem'; h.textContent=s; grid.appendChild(h); });
+    const dow1=(new Date(y,m-1,1).getDay()+6)%7, off=dow1<5?dow1:0, nd=new Date(y,m,0).getDate();   // mês que começa no fim de semana abre na 2ª
+    for(let i=0;i<off;i++){ const b=document.createElement('div'); b.setAttribute('aria-hidden','true'); grid.appendChild(b); }
+    for(let d=1;d<=nd;d++){
+      const iso=y+'-'+pad2(m)+'-'+pad2(d);
+      if((new Date(y,m-1,d).getDay()+6)%7>=5){ const o=por[iso]; if(o&&o.ativo&&iso>=ini&&iso<=jan.fim)fds++; continue; }   // sáb/dom fora da grade
+      const c=document.createElement('div'); c.className='uso-dia'; c.textContent=d;
+      if(USO_ANIMA)c.style.setProperty('--d',Math.min(650,(seq++)*7)+'ms');
+      if(iso<ini||iso>jan.fim){ c.classList.add('fora'); c.setAttribute('aria-hidden','true'); grid.appendChild(c); continue; }
+      const o=por[iso]; let q=0; if(o&&o.ativo){ q=1; USO_CAL_LIM.forEach(l=>{ if(o.min>l)q++; }); }
+      c.classList.add('q'+q); if(q>=3)c.classList.add('esc'); if(iso===hoje){ c.classList.add('hoje'); temHoje=true; }
+      const linhas=o&&o.ativo?[usoFmtMin(o.min),usoDiaSem(iso)+' '+usoBR(iso)+(iso===hoje?' (hoje)':''),o.ini?('das '+o.ini+' às '+o.fim):'',usoN(o.acoes)+(o.acoes===1?' ação':' ações')]
+        :['sem uso',usoDiaSem(iso)+' '+usoBR(iso)+(iso===hoje?' (hoje)':'')];
+      if(q){ c.tabIndex=0; c.setAttribute('aria-label',linhas.filter(Boolean).join(', ')); }
+      c.addEventListener('pointerenter',e=>usoTip(e,linhas,c)); c.addEventListener('pointermove',e=>usoTip(e,linhas,c));
+      c.addEventListener('pointerleave',usoTipFora); c.addEventListener('focus',e=>usoTip(e,linhas,c)); c.addEventListener('blur',usoTipFora);
+      grid.appendChild(c);
+    }
+    box.appendChild(grid); wrap.appendChild(box);
+  });
+  el.appendChild(wrap);
+  // legenda: cada cor AO LADO da sua faixa de tempo (antes era "Menos ▢▢▢ Mais" com as faixas soltas depois)
+  const lg=document.createElement('div'); lg.className='uso-escala';
+  USO_CAL_ROT.forEach((rot,q)=>{ const it=document.createElement('span'); it.className='it';
+    const sw=document.createElement('i'); sw.className='uso-dia-sw q'+q; sw.setAttribute('aria-hidden','true');
+    it.appendChild(sw); it.appendChild(document.createTextNode(rot)); lg.appendChild(it); });
+  if(temHoje){ const hj=document.createElement('span'); hj.className='it';   // sábado/domingo não está na grade: sem "hoje" na legenda
+    const sh=document.createElement('i'); sh.className='uso-dia-sw hoje-sw'; sh.setAttribute('aria-hidden','true');
+    hj.appendChild(sh); hj.appendChild(document.createTextNode('hoje')); lg.appendChild(hj); }
+  el.appendChild(lg);
+  if(fds){ const nt=document.createElement('div'); nt.className='uso-nota';
+    nt.textContent=`O calendário mostra de segunda a sexta. Também usou em ${fds} ${fds===1?'dia':'dias'} de fim de semana — ${fds===1?'está':'estão'} na tabela "Dias de uso", abaixo.`;
+    el.appendChild(nt); }
+}
+function hero(){
+  const p=USO_F.pessoa, nome=p&&p.startsWith('?')?p.slice(1).toUpperCase():p;
+  const bt=(attr,v,rot,on)=>`<button type="button" ${attr}="${v}" aria-pressed="${on}" class="${on?'on':''}">${rot}</button>`;
+  return `<section class="hero uso-hero uso-view" aria-labelledby="husoT">
+    <p class="rot">${p?'Uso de uma pessoa':'Quem usa, em que dias e quanto'}</p>
+    <h1 class="det-nome" id="husoT">${p?esc(nome):(USO_F.sis?'Uso do '+esc(nomeDe(USO_F.sis)):'Uso dos monitores')}</h1>
+    <div class="uso-sub" id="usoSub"></div>
+    ${p&&!p.startsWith('?')?`<p class="uso-acoes-pessoa"><a href="#u/${encodeURIComponent(p)}">Ver as movimentações nos logs ${lu('dir',14)}</a></p>`:''}
+    ${USO_BRUTO?`<div class="uso-filtros">
+      <div class="uso-seg" role="group" aria-label="Período">${[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([v,r])=>bt('data-udias',v,r,v===USO_F.dias)).join('')}</div>
+      <div class="uso-seg" role="group" aria-label="Monitor">${[['','Os dois'],['SIS-031','Monitor ACO'],['SIS-015','Monitor CRC']].map(([v,r])=>bt('data-usis',v,r,v===USO_F.sis)).join('')}</div>
+      <label for="usoPessoa">Colaborador <select id="usoPessoa"><option value="">Todos os colaboradores</option></select></label>
+      ${p?`<a class="uso-link" href="#uso">✕ Voltar para todos</a>`:''}
+    </div>`:''}
+  </section>`;
+}
+function corpo(){
+  if(!USO_BRUTO)return `<div class="uso-view"><div class="uso-aviso"><b>A leitura do uso ainda não está ligada.</b><br>${esc(USO_ERRO||'O App da Web "VP · Hub de logs" precisa da versão nova do criar_form_logs.gs, com o ligarUso() rodado uma vez.')}</div></div>`;
+  return `<div class="uso-view" id="usoView">
+  <div id="usoCorpo">
+    <div class="uso-kpis" id="usoKpis"></div>
+    <section class="uso-card uso-pessoa" id="usoPessoaCard" style="display:none" aria-labelledby="usoPessoaNome">
+      <h3 id="usoPessoaNome"></h3><div class="uso-fatos" id="usoFatos"></div>
+      <div class="cap" style="margin-bottom:12px">Calendário de uso — cada quadrado é um dia; a cor mostra quanto tempo a pessoa usou (passe o mouse para ver o detalhe)</div>
+      <div class="uso-cal" id="usoCal"></div>
+    </section>
+    <div class="uso-grid">
+      <section class="uso-card" aria-labelledby="usoDiasTit">
+        <header><div><h3 id="usoDiasTit">Minutos ativos por dia</h3><div class="cap" id="usoDiasCap"></div></div>
+          <button type="button" class="uso-link" id="usoDiasTabBtn" aria-expanded="false" aria-controls="usoDiasTab">Ver tabela</button></header>
+        <div class="uso-chart" id="usoDias"></div>
+        <div id="usoDiasTab" style="display:none;max-height:320px;overflow:auto"></div>
+      </section>
+      <section class="uso-card" aria-labelledby="usoAcoesTit">
+        <header><div><h3 id="usoAcoesTit">Principais ações</h3><div class="cap">Total no período</div></div></header>
+        <div id="usoAcoes"></div>
+      </section>
+    </div>
+    <section class="uso-card" aria-labelledby="usoTabTit">
+      <header><div><h3 id="usoTabTit">Colaboradores</h3><div class="cap" id="usoTabCap"></div></div></header>
+      <div style="overflow-x:auto"><table class="uso-tab" id="usoTab"></table></div>
+    </section>
+  </div>
+  <div class="uso-tip" id="usoTip" role="tooltip"></div>
+</div>`;
+}
+function liga(){
+  if(!USO_BRUTO)return;
+  const todas=todasLinhas();
+  USO.linhas=todas.filter(r=>!USO_F.sis||r.sistema===USO_F.sis);
+  USO.assin=USO.linhas.length+'|'+USO.linhas.reduce((a,r)=>a+r.minutos+usoExtr(r)+r.aberturas+r.emails,0)+'|'+MOSTRA_MANUT;
+  if(USO_F.pessoa!==USO_ULT_PESSOA){ USO_DIAS_TODOS=false; USO_ULT_PESSOA=USO_F.pessoa; }
+  usoRender();
+  document.querySelectorAll('[data-udias]').forEach(b=>b.onclick=()=>{ USO_F.dias=Number(b.dataset.udias); desenha(); const n=$(`[data-udias="${USO_F.dias}"]`); if(n)n.focus({preventScroll:true}); });
+  document.querySelectorAll('[data-usis]').forEach(b=>b.onclick=()=>{ USO_F.sis=b.dataset.usis; desenha(); const n=$(`[data-usis="${USO_F.sis}"]`); if(n)n.focus({preventScroll:true}); });
+  $('#usoPessoa').onchange=e=>{ location.hash=e.target.value?'#uso/'+encodeURIComponent(e.target.value):'#uso'; };
+  $('#usoDiasTabBtn').onclick=()=>{ const tb=$('#usoDiasTab'), b=$('#usoDiasTabBtn'), ab=tb.style.display==='none';
+    tb.style.display=ab?'':'none'; $('#usoDias').style.display=ab?'none':''; b.textContent=ab?'Ver gráfico':'Ver tabela'; b.setAttribute('aria-expanded',ab?'true':'false');
+    if(!ab){ USO_ANIMA=false; const jan=usoJanela(); usoDias(USO.linhas.filter(r=>r.data>=jan.ini&&r.data<=jan.fim&&(!USO_F.pessoa||r.chave===USO_F.pessoa)),jan); } };
+}
+let espera=0;
+window.addEventListener('resize',()=>{ clearTimeout(espera); espera=setTimeout(()=>{ if(document.getElementById('usoView')){ USO_ANIMA=false; usoRender(); } },200); });
+return { hero, corpo, liga };
+})();
+
+/* dados de exemplo do uso: os mesmos usuários e máquinas dos eventos de exemplo */
+function gerarUso() {
+  const r = rng(20261203), out = [], iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const hm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  for (const id of ["SIS-031", "SIS-015"]) {
+    const s = SISTEMAS.find((x) => x.id === id), aco = id === "SIS-031";
+    s.maquinas.slice(0, 8).forEach((m, i) => {
+      const u = USUARIOS[(i + s.id.length) % USUARIOS.length], gosto = .35 + r() * .6, parou = u === "bruno.teste" ? 45 : 0;
+      for (let dd = 75; dd >= 0; dd--) {
+        const d = new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() - dd);
+        if (d.getDay() === 0 || d.getDay() === 6 || dd < parou || r() > gosto + .25) continue;
+        const min = Math.round(8 + r() * r() * 300 * gosto), ini = 470 + Math.floor(r() * 90);
+        out.push({ sistema: id, data: iso(d), usuario_windows: u, computador: m[0], versao: m[1], primeiro_uso: iso(new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() - 75)),
+          hora_inicio: hm(ini), hora_fim: hm(Math.min(1439, ini + min + 90)), minutos_ativos: min, aberturas: 1 + Math.floor(r() * 2),
+          extracoes_entregas: aco ? Math.floor(r() * min / 25) : 0, extracoes_coletas: aco ? Math.floor(r() * min / 50) : 0,
+          extracoes_102: aco ? 0 : Math.floor(r() * min / 30), consultas_preag: aco ? 0 : Math.floor(r() * min / 60),
+          emails: Math.floor(r() * min / 18), excels: Math.floor(r() * min / 60), outras_acoes: Math.floor(r() * 4), atualizacoes_automaticas: Math.floor(r() * 5) });
+      }
+    });
+  }
+  return out;
+}
+
+/* ---------------------------------------------------------------- um usuário: só as movimentações dele */
+const linkUsu = (n) => `<span class="usu" role="link" tabindex="0" data-usu="${esc(n.toLowerCase())}" title="Ver só o que é de ${esc(n)}"><b>${esc(n)}</b></span>`;
+let MOV_F = "tudo", MOV_N = 100;
+const MOV_TIPOS = [["tudo", "Tudo", () => true], ["problemas", "Problemas", (e) => problema(e)], ["logins", "Logins no SSW", (e) => e.tipo === "login"],
+  ["aberturas", "Aberturas", (e) => e.tipo === "abertura"], ["tarefas", "Tarefas", (e) => e.tipo === "tarefa"]];
+function telaUsuario(chave) {
+  const evs = EVENTOS.filter((e) => nomeUsu(e.usuario, e.maquina).toLowerCase() === chave);
+  const nome = evs.length ? nomeUsu(evs[evs.length - 1].usuario, evs[evs.length - 1].maquina) : chave;
+  // um envio com repeticoes = N chega aqui N vezes (o mesmo objeto): na lista é uma linha só, com a contagem
+  const unicos = new Map();
+  for (const e of evs) { const g = unicos.get(e); if (g) g.n++; else unicos.set(e, { e, n: 1 }); }
+  const filtro = MOV_TIPOS.find((x) => x[0] === MOV_F) || MOV_TIPOS[0];
+  const lista = [...unicos.values()].filter((x) => filtro[2](x.e)).sort((a, b) => b.e.quando - a.e.quando);
+  const maqs = new Map();
+  for (const e of evs) {
+    const c = e.sistema + "|" + e.maquina, m = maqs.get(c) || { sistema: e.sistema, maquina: e.maquina, versao: "—", ab: null, ult: e.quando };
+    if (e.tipo === "abertura") { m.versao = e.versao; m.ab = e.quando; } else if (!m.ab && e.versao) m.versao = e.versao;
+    if (e.quando > m.ult) m.ult = e.quando;
+    maqs.set(c, m);
+  }
+  const mq = [...maqs.values()].sort((a, b) => b.ult - a.ult);
+  const n = (f) => evs.filter(f).length;
+  const tile = (l, v, s) => `<div class="uso-view"><div class="uso-kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div></div>`;
+  const hero = `<section class="hero uso-hero" aria-labelledby="husu">
+    <p class="rot">Movimentações de uma pessoa</p><h1 class="det-nome" id="husu">${esc(nome)}</h1>
+    <p class="hero-p" style="margin-top:12px">${evs.length ? `Última movimentação ${rel(evs[evs.length - 1].quando)} · ${plural(new Set(mq.map((m) => m.maquina)).size, "máquina", "máquinas")} · ${esc(juntaE([...new Set(mq.map((m) => nomeDe(m.sistema)))]))}` : "Nenhum evento deste usuário nos últimos 30 dias."}</p>
+    <p class="uso-acoes-pessoa"><a href="#uso/${encodeURIComponent(chave)}">Ver o uso desta pessoa ${lu("dir", 14)}</a></p></section>`;
+  if (!evs.length) return { escuro: false, hero, corpo: "" };
+  let dia = "", linhas = "";
+  for (const { e, n: vezes } of lista.slice(0, MOV_N)) {
+    const d = e.quando >= HOJE() ? "Hoje" : e.quando >= HOJE() - D ? "Ontem" : ddmm(e.quando) + "/" + e.quando.getFullYear();
+    if (d !== dia) { dia = d; linhas += `<tr class="dia"><td colspan="5">${d}</td></tr>`; }
+    const marca = problema(e) ? G(e.tipo === "erro" ? "ruim" : "at") : `<i class="ponto"></i>`;
+    linhas += `<tr><td class="mono nw">${hh(e.quando)}</td>
+      <td class="m-oc"><div class="oc">${marca}<div>${problema(e) ? `<span class="sr">${rotTipo(e)}</span>` : ""}${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${vezes > 1 ? ` <span class="tx2">· ${vezes}×</span>` : ""}
+        ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}</div></div></td>
+      <td><a href="#${esc(e.sistema)}">${esc(nomeDe(e.sistema))}</a></td><td class="mono tx2">${esc(e.maquina)}</td><td class="mono">${esc(e.versao)}</td></tr>`;
+  }
+  const corpo = `<div class="u-num">
+      ${tile("Aberturas", n((e) => e.tipo === "abertura"), "uma por dia, máquina e versão")}
+      ${tile("Logins no SSW", n((e) => e.tipo === "login"), `${n((e) => e.tipo === "login" && e.nivel !== "info")} com problema`)}
+      ${tile("Problemas", n(problema), "erros, avisos e relatos")}
+      ${tile("Relatos enviados", n((e) => e.tipo === "relato"), "pelo botão Relatar problema")}
+    </div>
+    <section class="bloco cartao claro-campo" aria-labelledby="tmq"><div class="u-cab"><h2 id="tmq">Máquinas e versões desta pessoa</h2></div>
+      <div style="overflow-x:auto"><table class="mov"><thead><tr><th>Sistema</th><th>Máquina</th><th>Versão</th><th>Última abertura</th><th>Último evento</th></tr></thead>
+      <tbody>${mq.map((m) => `<tr><td><a href="#${esc(m.sistema)}">${esc(nomeDe(m.sistema))}</a></td><td class="mono">${esc(m.maquina)}</td><td class="mono">${esc(m.versao)}</td><td>${m.ab ? rel(m.ab) : "—"}</td><td>${rel(m.ult)}</td></tr>`).join("")}</tbody></table></div></section>
+    <section class="bloco cartao claro-campo" aria-labelledby="tmv"><div class="u-cab"><h2 id="tmv">Movimentações nos últimos 30 dias</h2>
+        <div class="seg" role="group" aria-label="Tipo de movimentação">${MOV_TIPOS.map(([k, r]) => `<button type="button" data-mov="${k}" aria-pressed="${k === filtro[0]}">${r}</button>`).join("")}</div></div>
+      ${lista.length ? `<div style="overflow-x:auto"><table class="mov"><thead><tr><th>Hora</th><th>Ocorrência</th><th>Sistema</th><th>Máquina</th><th>Versão</th></tr></thead><tbody>${linhas}</tbody></table></div>
+        ${lista.length > MOV_N ? `<p style="margin-top:14px"><button type="button" class="btn contorno" data-movmais>Mostrar mais ${Math.min(100, lista.length - MOV_N)} de ${lista.length - MOV_N}</button></p>` : ""}` : `<p class="vazio">Nada desse tipo no período.</p>`}
+    </section>`;
+  return { escuro: false, hero, corpo };
+}
 
 /* ---------------------------------------------------------------- telas */
 const $ = (id) => document.getElementById(id);
@@ -955,7 +1789,7 @@ function home() {
           <td class="r-q nw">${rel(e.quando)}</td>
           <td><span class="r-o">${G(kEv(e))}<span><span class="sr">${rotTipo(e)}</span>${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}</span></span></td>
           <td class="r-s"><a href="#${e.sistema}">${esc(nomeDe(e.sistema))}</a></td>
-          <td class="r-m">${nomeUsu(e.usuario, e.maquina) ? `<b>${esc(nomeUsu(e.usuario, e.maquina))}</b><br>` : ""}<span class="mono quieto">${esc(e.maquina)}</span></td><td class="r-v mono">${esc(e.versao)}</td>
+          <td class="r-m">${nomeUsu(e.usuario, e.maquina) ? `${linkUsu(nomeUsu(e.usuario, e.maquina))}<br>` : ""}<span class="mono quieto">${esc(e.maquina)}</span></td><td class="r-v mono">${esc(e.versao)}</td>
           <td class="r-n num">${n}×</td>
           <td class="r-mob">${esc(nomeDe(e.sistema))} · ${quem(e.usuario, e.maquina)} · <span class="mono">${esc(e.versao)}</span>${n > 1 ? ` · <span class="nw">${n}× em 24 h</span>` : ""}</td></tr>`).join("")}</tbody>
       </table></div>` : `<p class="vazio">Nenhum problema nas últimas 24 h.</p>`}
@@ -1030,7 +1864,7 @@ function detalhe(s) {
 
 /* máquinas: as que pedem ação ficam à vista (linha invertida); as atualizadas, recolhidas quando são muitas */
 function tabelaMaquinas(maqs, s) {
-  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td>${m.usuario ? `<b>${esc(m.usuario)}</b><br>` : ""}<span class="mono quieto">${esc(m.maquina)}</span></td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a divulgada</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
+  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td>${m.usuario ? `${linkUsu(m.usuario)}<br>` : ""}<span class="mono quieto">${esc(m.maquina)}</span></td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a divulgada</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
   const tab = (l, cab) => `<table class="maq"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:24%"><col style="width:26%"></colgroup>${cab ? "<thead><tr><th>Usuário</th><th>Versão</th><th>Última abertura</th><th>Ação</th></tr></thead>" : ""}<tbody>${l.map(linha).join("")}</tbody></table>`;
   const pend = maqs.filter((m) => m.velha || !m.quando), emDia = maqs.filter((m) => !m.velha && m.quando);
   if (emDia.length <= 4) return tab(maqs, true);
@@ -1096,9 +1930,14 @@ function marcaAba(k, n) {   // chamada logo depois de o desenha() pôr o título
 function desenha() {
   const tela = $("tela"), heroC = $("heroCorpo"), id = decodeURIComponent(location.hash.slice(1));
   const s = SISTEMAS.find((x) => x.id === id);
+  const emUso = id === "uso" || id.startsWith("uso/"), pessoa = id.startsWith("uso/") ? id.slice(4) : id.startsWith("u/") ? id.slice(2) : "";
+  const logsDela = !emUso && !!pessoa;
+  $("modoLogs").href = pessoa ? "#u/" + encodeURIComponent(pessoa) : "#"; $("modoUso").href = pessoa ? "#uso/" + encodeURIComponent(pessoa) : "#uso";
+  for (const [a, on] of [[$("modoLogs"), !emUso], [$("modoUso"), emUso]]) { if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+  USO_PRE = s && USO_CURTO[s.id] ? s.id : "";
   $("dica").style.opacity = 0;
   $("demo").hidden = MODO !== "exemplo";
-  $("marcaNome").innerHTML = s && MODO !== "config" ? `<a href="#">${lu("esq", 18)} Monitoramento de Sistemas</a>` : "Monitoramento de Sistemas";
+  $("marcaNome").innerHTML = (s || pessoa) && MODO !== "config" ? `<a href="${emUso ? "#uso" : "#"}">${lu("esq", 18)} Monitoramento de Sistemas</a>` : "Monitoramento de Sistemas";
   const topo = $("topoEscuro");
   if (MODO === "config") {
     topo.classList.remove("escuro"); topo.style.background = "";
@@ -1124,17 +1963,21 @@ function desenha() {
     const e = esqueleto(); tela.setAttribute("aria-busy", "true"); heroC.innerHTML = e.hero; tela.innerHTML = e.corpo; return;
   }
   tela.removeAttribute("aria-busy");
-  if (SIM === "vazio" || (!exemplo && !EVENTOS.length)) {
+  if (SIM === "vazio" || (!exemplo && !EVENTOS.length && !emUso)) {
     topo.classList.remove("escuro"); topo.style.background = "";
     heroC.innerHTML = `<section class="hero"><h1 class="manchete"><span class="tit">Ainda não chegou nenhum evento</span></h1><p class="hero-p" style="margin-top:20px">Os sistemas começam a enviar depois de atualizados com o módulo de log (vp_log). Confira se o formulário está recebendo respostas na planilha.</p></section>`;
     tela.innerHTML = ""; return;
   }
-  const v = s ? detalhe(s) : home();
+  if (emUso) {
+    USO_F.pessoa = pessoa;
+    topo.classList.remove("escuro"); topo.style.background = ""; heroC.innerHTML = USOV.hero(); tela.innerHTML = USOV.corpo(); USOV.liga();
+  }
+  const v = emUso ? { escuro: false, hero: heroC.innerHTML, corpo: null } : logsDela ? telaUsuario(pessoa) : s ? detalhe(s) : home();
   // no detalhe de um sistema fora do normal, a faixa do topo inteira fica escura
   topo.classList.toggle("escuro", !!v.escuro);
   topo.style.background = v.escuro ? "var(--escuro)" : "";
-  heroC.innerHTML = v.hero; tela.innerHTML = v.corpo;
-  document.title = (s ? s.nome + " · " : "") + "Monitoramento de Sistemas";
+  if (!emUso) { heroC.innerHTML = v.hero; tela.innerHTML = v.corpo; }
+  document.title = (s ? s.nome + " · " : emUso ? "Uso · " : logsDela ? pessoa + " · " : "") + "Monitoramento de Sistemas";
   const todos = SISTEMAS.map((x) => situacao(x).k), nr = todos.filter((k) => k === "ruim").length;
   marcaAba(nr ? "ruim" : todos.includes("at") ? "at" : todos.includes("ok") ? "ok" : "sem", nr);
   if (s) ligaDica();
@@ -1166,9 +2009,22 @@ async function le(primeira) {
   desenha();
 }
 
+let USO_PRE = "";
+$("modoUso").addEventListener("click", () => { if (USO_PRE) USO_F.sis = USO_PRE; });
+function abreUsuario(chave, novaAba) {
+  const h = (location.hash.startsWith("#uso") ? "#uso/" : "#u/") + encodeURIComponent(chave);
+  MOV_F = "tudo"; MOV_N = 100;
+  if (novaAba) window.open(location.href.split("#")[0] + h, "_blank", "noopener"); else location.hash = h;
+}
+document.addEventListener("keydown", (e) => { const u = e.key === "Enter" && e.target.closest && e.target.closest("[data-usu]"); if (u) { e.preventDefault(); abreUsuario(u.dataset.usu, e.ctrlKey || e.metaKey); } });
 window.addEventListener("hashchange", () => { desenha(); window.scrollTo(0, 0); $("heroCorpo").focus({ preventScroll: true }); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && location.hash.length > 1) location.hash = ""; });
 document.addEventListener("click", (e) => {
+  const u = e.target.closest("[data-usu]");
+  if (u) { e.preventDefault(); abreUsuario(u.dataset.usu, e.ctrlKey || e.metaKey); return; }
+  const mv = e.target.closest("[data-mov]");
+  if (mv) { MOV_F = mv.dataset.mov; MOV_N = 100; desenha(); const nb = document.querySelector(`[data-mov="${MOV_F}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
+  if (e.target.closest("[data-movmais]")) { MOV_N += 100; desenha(); return; }
   const ba = e.target.closest("[data-area]");
   if (ba) { AREA = ba.dataset.area === AREA ? "" : ba.dataset.area; try { localStorage.setItem("hub-area", AREA); } catch (x) { /* só não lembra */ }
     desenha(); const nb = document.querySelector(`[data-area="${AREA}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
