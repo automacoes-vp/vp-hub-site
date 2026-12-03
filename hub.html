@@ -211,6 +211,13 @@ th:last-child,td:last-child{padding-right:0}
 .reg .r-o .g{margin-top:5px}
 .tag-usu{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;
   line-height:18px;background:#FFF1DC;color:#7A4100;vertical-align:1px;white-space:nowrap}
+.tag-feito{background:#E3EEFB;color:#003E83}
+.concl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:400;cursor:default}
+.concl select{height:34px;border:1px solid var(--borda2);border-radius:9px;padding:0 8px;background:#fff;color:#111;font:inherit}
+.concl select.falta{border-color:#C8102E;outline:2px solid #C8102E}
+.concl .btn{min-height:34px;padding:0 16px;font-size:13px;background:#111;color:#fff;border-color:#111}
+.concl.feito .lu{color:#003E83}
+.concl .concl-msg{color:#C8102E}
 .r-mob{display:none}
 
 /* detalhe */
@@ -612,8 +619,8 @@ th:last-child,td:last-child{padding-right:0}
       <span class="rot leitura" id="leitura" aria-live="polite">—</span>
       <button class="btn" id="atualizar" type="button"><svg class="lu" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/> <path d="M21 3v5h-5"/> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/> <path d="M8 16H3v5"/></svg>Atualizar</button>
       <details class="ajuste" id="ajuste"><summary title="Configurações do painel" aria-label="Configurações do painel"><svg class="lu" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg></summary>
-        <div class="ajuste-pop"><label><input type="checkbox" id="mostraManut"> Mostrar a máquina de manutenção</label>
-          <p><span class="mono">NOTEBOOK-11984</span> · onde os sistemas são testados. Fica escondida por padrão; a escolha vale só neste navegador.</p></div></details>
+        <div class="ajuste-pop"><label><input type="checkbox" id="mostraManut"> Mostrar as máquinas de manutenção</label>
+          <p><span class="mono">NOTEBOOK-11984</span> e <span class="mono">NOTEBOOK-12042</span> · onde os sistemas são testados. Ficam escondidas por padrão; a escolha vale só neste navegador.</p></div></details>
     </header>
 </div></div>
 <div id="topoEscuro">
@@ -809,7 +816,13 @@ function evento(s, m, quando, tipo, nivel, titulo, detalhe, cat, usuario) {
 function lerConfig() { try { const c = JSON.parse(localStorage.getItem(CFG_CHAVE) || "null"); return c && c.url && c.chave ? c : null; } catch (e) { return null; } }
 function salvarConfig(c) { try { localStorage.setItem(CFG_CHAVE, JSON.stringify(c)); return true; } catch (e) { return false; } }
 async function carregar() {
-  if (MODO === "exemplo") { AGORA = new Date(2026, 11, 1, 9, 42, 0); USO_BRUTO = gerarUso(); USO_ERRO = ""; return gerar(); }
+  if (MODO === "exemplo") {
+    AGORA = new Date(2026, 11, 1, 9, 42, 0); USO_BRUTO = gerarUso(); USO_ERRO = "";
+    // os nomes de verdade vêm do App da Web; no exemplo, ?concluintes=a,b troca os fictícios
+    const q = new URLSearchParams(location.search).get("concluintes");
+    CONCLUINTES = q ? q.split(",").filter(Boolean) : ["manutencao.a", "manutencao.b"];
+    return gerar();
+  }
   let url = "/api/eventos";
   if (!PELO_SERVIDOR) {
     const cfg = lerConfig();
@@ -828,6 +841,7 @@ async function carregar() {
     if (j.erro) throw new Error(j.erro);
     AGORA = new Date();
     USO_BRUTO = Array.isArray(j.uso) ? j.uso : null; USO_ERRO = j.usoErro || "";
+    CONCL = j.conclusoes || {}; CONCLUINTES = Array.isArray(j.concluintes) ? j.concluintes : [];
     // uma linha com repeticoes = N conta como N ocorrências (o vp_log junta as repetições de 10 min)
     const out = [];
     for (const e of (j.eventos || [])) {
@@ -864,6 +878,53 @@ const problema = (e) => e.tipo === "erro" || e.tipo === "aviso" || e.tipo === "r
 /* relato = a pessoa apertou "Relatar problema" no sistema (02/12/2026): entra como aviso, com a marca */
 const TAG_USU = `<span class="tag-usu">enviado pelo usuário</span>`;
 const rotTipo = (e) => e.tipo === "erro" ? "Erro: " : e.tipo === "relato" ? "Relato do usuário: " : "Aviso: ";
+/* concluir um relato (03/12/2026): quem atendeu escolhe o nome e conclui; vale para todos (planilha de logs).
+   Relato concluído sai das contas de situação e do "O que fazer", e continua nas listas, marcado */
+let CONCL = {}, CONCLUINTES = [], ESCOLHA = {};   // id_evento -> {por, quando}
+const feito = (e) => e.tipo === "relato" && !!CONCL[e.id_evento];
+const pendente = (e) => problema(e) && !feito(e);
+const idsRelato = (evs) => [...new Set(evs.filter((e) => e.tipo === "relato" && e.id_evento).map((e) => e.id_evento))];
+function ctrlRelato(ids) {
+  if (!ids.length) return "";
+  const abertos = ids.filter((i) => !CONCL[i]);
+  if (!abertos.length) {
+    const c = CONCL[ids[ids.length - 1]], q = new Date(c.quando);
+    return `<div class="concl feito">${lu("ok", 16)}<span>Concluído por <b>${esc(c.por)}</b>${isNaN(q) ? "" : " · " + curto(q)}</span><button type="button" class="uso-link" data-reabrir="${esc(ids.join(","))}">Reabrir</button><span class="concl-msg" role="status"></span></div>`;
+  }
+  if (!CONCLUINTES.length) return `<div class="concl tx2">Para concluir, falta atualizar o Apps Script do hub.</div>`;
+  const k = abertos.join(",");
+  let ult = ESCOLHA[k];
+  if (ult == null) { try { ult = localStorage.getItem("hub-concluinte"); } catch (e) { /* sem armazenamento */ } }
+  return `<div class="concl" data-ids="${esc(k)}"><select aria-label="Quem concluiu"><option value="">Quem concluiu?</option>${CONCLUINTES.map((n) => `<option${n === ult ? " selected" : ""}>${esc(n)}</option>`).join("")}</select><button type="button" class="btn" data-concluir>Concluir</button><span class="concl-msg" role="status"></span></div>`;
+}
+async function gravaConclusao(acao, ids, por) {
+  if (MODO === "exemplo") {
+    for (const i of ids) { if (acao === "concluir") CONCL[i] = { por, quando: AGORA.toISOString() }; else delete CONCL[i]; }
+    return;
+  }
+  const cfg = PELO_SERVIDOR ? null : lerConfig();
+  const r = await fetch(PELO_SERVIDOR ? "/api/eventos" : cfg.url, { method: "POST", signal: AbortSignal.timeout(30000),
+    headers: { "content-type": PELO_SERVIDOR ? "application/json" : "text/plain;charset=utf-8" },
+    body: JSON.stringify({ ...(cfg ? { chave: cfg.chave } : {}), acao, ids, por }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(j.erro || "o servidor respondeu " + r.status);
+  CONCL = j.conclusoes || {};
+}
+async function clicaConclusao(bt) {
+  const caixa = bt.closest(".concl"), msg = caixa.querySelector(".concl-msg"), sel = caixa.querySelector("select");
+  const reabre = bt.hasAttribute("data-reabrir"), ids = (reabre ? bt.dataset.reabrir : caixa.dataset.ids).split(",");
+  if (!reabre && !sel.value) { sel.classList.add("falta"); sel.focus(); msg.textContent = "Escolha quem concluiu."; return; }
+  bt.disabled = true; msg.textContent = "";
+  try {
+    await gravaConclusao(reabre ? "reabrir" : "concluir", ids, reabre ? "" : sel.value);
+  } catch (e) {
+    bt.disabled = false; msg.textContent = "Não gravou: " + (e && e.message || e); return;
+  }
+  // redesenha sem fechar o que estava aberto
+  const abertos = [...$("tela").querySelectorAll("details")].map((d) => d.open);
+  indexa(); desenha();
+  [...$("tela").querySelectorAll("details")].forEach((d, i) => { d.open = !!abertos[i]; });
+}
 
 /* marcas de situação: quadrado cheio, hachurado ou vazio (a forma muda, não só a cor); currentColor */
 /* marcas de situação: o mesmo ícone colorido do placar (vermelho !, laranja ▲, azul ✓, cinza tracejado) */
@@ -881,7 +942,7 @@ const ROT = { ok: "Normal", at: "Atenção", ruim: "Fora do normal", sem: "Sem s
 let EVENTOS = [], IDX = {}, PER = "24h", SIM = "dados", LIDO = AGORA;
 /* a máquina de manutenção (onde os sistemas são testados e instalados para conferir) fica fora das contas
    do hub; o ⚙ do cabeçalho mostra quando quiser. Só aqui: os sistemas seguem enviando dela (02/12/2026) */
-const MAQUINAS_FORA = new Set(["NOTEBOOK-11984"]);
+const MAQUINAS_FORA = new Set(["NOTEBOOK-11984", "NOTEBOOK-12042"]);
 let MOSTRA_MANUT = false, BRUTO = [];
 try { MOSTRA_MANUT = localStorage.getItem("hub-mostra-manut") === "1"; } catch (e) { /* sem armazenamento: escondida */ }
 function filtraMaq() {
@@ -903,7 +964,7 @@ function indexa() {
   for (const s of SISTEMAS) IDX[s.id] = { prob: [], ev: [] };
   for (const e of EVENTOS) {
     if (!mascarado(e.usuario)) USU[e.maquina] = e.usuario;
-    const i = IDX[e.sistema]; if (!i) continue; i.ev.push(e); if (problema(e)) i.prob.push(e.quando.getTime());
+    const i = IDX[e.sistema]; if (!i) continue; i.ev.push(e); if (pendente(e)) i.prob.push(e.quando.getTime());
   }
   versoesAtuais();
 }
@@ -1004,7 +1065,7 @@ const fazerDe = (s, t) => { const c = s.erros.find((x) => x.t === t); return c ?
 
 /* ações de um sistema: o que aconteceu, onde, desde quando e o que fazer */
 function acoesDe(s) {
-  const t = AGORA.getTime(), out = [], st = situacao(s), ev24 = IDX[s.id].ev.filter((e) => problema(e) && e.quando > t - D);
+  const t = AGORA.getTime(), out = [], st = situacao(s), ev24 = IDX[s.id].ev.filter((e) => pendente(e) && e.quando > t - D);
   if (st.k === "ruim") {
     const g3 = agrupa(ev24.filter((e) => e.quando > t - 3 * H)), sel = g3.filter((g) => g.ev.length >= 2);
     for (const g of (sel.length ? sel : g3.slice(0, 1))) {
@@ -1682,7 +1743,7 @@ function telaUsuario(chave) {
     const marca = problema(e) ? G(e.tipo === "erro" ? "ruim" : "at") : `<i class="ponto"></i>`;
     linhas += `<tr><td class="mono nw">${hh(e.quando)}</td>
       <td class="m-oc"><div class="oc">${marca}<div>${problema(e) ? `<span class="sr">${rotTipo(e)}</span>` : ""}${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${vezes > 1 ? ` <span class="tx2">· ${vezes}×</span>` : ""}
-        ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}</div></div></td>
+        ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}${ctrlRelato(idsRelato([e]))}</div></div></td>
       <td><a href="#${esc(e.sistema)}">${esc(nomeDe(e.sistema))}</a></td><td class="mono tx2">${esc(e.maquina)}</td><td class="mono">${esc(e.versao)}</td></tr>`;
   }
   const corpo = `<h2 class="u-tit" id="uLogsT">Logs</h2><div class="u-num">
@@ -1719,7 +1780,7 @@ function acaoCurta(s, a) {
 /* cartão escuro: sistema fora do normal (o que fazer em destaque, o motivo logo abaixo) */
 function cartaoDest(x, max) {
   const s = x.s, st = x.st, t = AGORA.getTime(), P = PERIODOS[PER];
-  const ev24 = IDX[s.id].ev.filter((e) => problema(e) && e.quando > t - D);
+  const ev24 = IDX[s.id].ev.filter((e) => pendente(e) && e.quando > t - D);
   const g = agrupa(ev24.filter((e) => e.quando > t - 3 * H))[0];
   const g24 = agrupa(ev24.filter((e) => e.titulo === g.t))[0];
   return `<a class="cd escuro" href="#${s.id}" aria-label="${esc(s.nome)}: fora do normal. O que fazer: ${esc(fazerDe(s, g.t))}">
@@ -1786,7 +1847,7 @@ function home() {
   for (const e of EVENTOS) {
     if (!problema(e) || e.quando < t - D || (AREA && areaDe(e.sistema) !== AREA)) continue;
     const c = e.sistema + "|" + e.titulo + "|" + e.maquina, g = grp.get(c);
-    if (g) { g.n++; g.e = e; } else grp.set(c, { e, n: 1 });
+    if (g) { g.n++; g.e = e; g.ev.push(e); } else grp.set(c, { e, n: 1, ev: [e] });
   }
   const reg = [...grp.values()].sort((a, b) => b.e.quando - a.e.quando).slice(0, 12);
   const kEv = (e) => e.tipo === "erro" ? "ruim" : "at";
@@ -1802,9 +1863,9 @@ function home() {
       <summary><h2>${AREA ? `Últimos problemas de ${esc(AREA)}` : "Últimos problemas de todos os sistemas"}</h2><span class="rot nw">${reg.length ? `${plural(reg.length, "ocorrência", "ocorrências")} · 24 h` : "24 h"}<span class="seta"></span></span></summary>
       ${reg.length ? `<div class="tab-wrap"><table class="reg">
         <thead><tr><th>Hora</th><th>Ocorrência</th><th>Sistema</th><th>Usuário</th><th>Versão</th><th class="num">Vezes</th></tr></thead>
-        <tbody>${reg.map(({ e, n }) => `<tr data-href="#${e.sistema}">
+        <tbody>${reg.map(({ e, n, ev }) => `<tr data-href="#${e.sistema}">
           <td class="r-q nw">${rel(e.quando)}</td>
-          <td><span class="r-o">${G(kEv(e))}<span><span class="sr">${rotTipo(e)}</span>${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}</span></span></td>
+          <td><span class="r-o">${G(kEv(e))}<span><span class="sr">${rotTipo(e)}</span>${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${ctrlRelato(idsRelato(ev))}</span></span></td>
           <td class="r-s"><a href="#${e.sistema}">${esc(nomeDe(e.sistema))}</a></td>
           <td class="r-m">${nomeUsu(e.usuario, e.maquina) ? `${linkUsu(nomeUsu(e.usuario, e.maquina))}<br>` : ""}<span class="mono quieto">${esc(e.maquina)}</span></td><td class="r-v mono">${esc(e.versao)}</td>
           <td class="r-n num">${n}×</td>
@@ -1856,10 +1917,10 @@ function detalhe(s) {
       <div class="bloco-cab"><h2 id="te">Problemas agrupados por título</h2><span class="rot">${plural(probs.length, "registro", "registros")} ${P.janela}</span></div>
       ${grupos.length ? `<div class="grupos">${grupos.map((g) => {
         const ult = g.ev[g.ev.length - 1], pri = g.ev[0];
-        const rl = ult.tipo === "relato";
-        return `<details><summary>${G(kG(g), 12)}<h3><span class="sr">${kG(g) === "ruim" ? "Erro: " : rotTipo(ult)}</span>${esc(g.t)}${rl ? TAG_USU : ""}</h3><span class="rot">${g.ev.length}× · desde ${curto(pri.quando)}<span class="seta"></span></span></summary>
+        const rl = ult.tipo === "relato", ids = idsRelato(g.ev), ok = ids.length && ids.every((i) => CONCL[i]);
+        return `<details><summary>${G(kG(g), 12)}<h3><span class="sr">${kG(g) === "ruim" ? "Erro: " : rotTipo(ult)}</span>${esc(g.t)}${rl ? TAG_USU : ""}${ok ? `<span class="tag-usu tag-feito">concluído</span>` : ""}</h3><span class="rot">${g.ev.length}× · desde ${curto(pri.quando)}<span class="seta"></span></span></summary>
           <div class="corpo"><div><span class="rot">${rl ? "O que a pessoa escreveu" : "Detalhe técnico"}</span><pre>${esc(ult.detalhe || "(sem detalhe)")}</pre>
-            <p class="tx2">${rl ? `${quem(ult.usuario, ult.maquina)} na ${esc(ult.versao)}` : listaMaq(g.maq)} · ${rl ? "enviado" : "última"} ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""}</p></div>
+            <p class="tx2">${rl ? `${quem(ult.usuario, ult.maquina)} na ${esc(ult.versao)}` : listaMaq(g.maq)} · ${rl ? "enviado" : "última"} ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""}</p>${ctrlRelato(ids)}</div>
             <div><span class="rot">O que fazer</span><p class="fz" style="margin-top:8px">${esc(fazerDe(s, g.t))}</p></div></div></details>`;
       }).join("")}</div>` : `<div class="grupos"><p class="vazio">Nenhum problema ${P.janela}.</p></div>`}
     </section>
@@ -2038,7 +2099,16 @@ function abreUsuario(chave, novaAba) {
 document.addEventListener("keydown", (e) => { const u = e.key === "Enter" && e.target.closest && e.target.closest("[data-usu]"); if (u) { e.preventDefault(); abreUsuario(u.dataset.usu, e.ctrlKey || e.metaKey); } });
 window.addEventListener("hashchange", () => { desenha(); window.scrollTo(0, 0); $("heroCorpo").focus({ preventScroll: true }); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && location.hash.length > 1) location.hash = ""; });
+document.addEventListener("change", (e) => {
+  const c = e.target.closest(".concl[data-ids]");
+  if (!c) return;
+  ESCOLHA[c.dataset.ids] = e.target.value; e.target.classList.remove("falta"); c.querySelector(".concl-msg").textContent = "";
+  try { localStorage.setItem("hub-concluinte", e.target.value); } catch (x) { /* só não lembra */ }
+});
 document.addEventListener("click", (e) => {
+  const cb = e.target.closest("[data-concluir],[data-reabrir]");
+  if (cb) { clicaConclusao(cb); return; }
+  if (e.target.closest(".concl")) return;   // escolher o nome não abre a linha
   const u = e.target.closest("[data-usu]");
   if (u) { e.preventDefault(); abreUsuario(u.dataset.usu, e.ctrlKey || e.metaKey); return; }
   const mv = e.target.closest("[data-mov]");

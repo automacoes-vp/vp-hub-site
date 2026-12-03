@@ -14,13 +14,18 @@ function ambiente(v) {
   Object.assign(process.env, v);
 }
 
-let modo = "ok", visto = null;
-const falso = http.createServer((req, res) => {
+let modo = "ok", visto = null, recebido = null;
+const falso = http.createServer(async (req, res) => {
   const u = new URL(req.url, "http://x");
   visto = Object.fromEntries(u.searchParams);
   if (modo === "fora") { res.writeHead(500); return res.end("quebrou"); }
   if (modo === "html") { res.writeHead(200); return res.end("<html>entre na sua conta</html>"); }
   res.writeHead(200, { "content-type": "application/json" });
+  if (modo === "grava") {
+    let t = ""; for await (const c of req) t += c;
+    recebido = JSON.parse(t);
+    return res.end(JSON.stringify({ ok: true, conclusoes: { id1: { por: recebido.por, quando: "2026-12-03T10:00:00Z" } } }));
+  }
   if (modo === "chave" || u.searchParams.get("chave") !== CHAVE) return res.end(JSON.stringify({ erro: "chave inválida" }));
   res.end(JSON.stringify({ geradoEm: "2026-12-02T10:00:00Z", eventos: [{ sistema: "SIS-015", id_evento: "id1" }],
     ...(modo === "uso" ? { uso: [{ sistema: "SIS-015", data: "2026-12-02" }], usoErro: "" } : {}) }));
@@ -75,7 +80,37 @@ test("api: falhas viram aviso claro, sem a chave", async () => {
     assert.ok(!corpo.includes(CHAVE));
   }
   ambiente({ HUB_CHAVE: CHAVE, HUB_URL: URL_FALSA });
-  assert.equal((await api.fetch(pedido("POST"))).status, 405);
+  assert.equal((await api.fetch(pedido("DELETE"))).status, 405);
+});
+
+const grava = (corpo, cab = {}) => new Request("https://hub.exemplo/api/eventos", { method: "POST", body: JSON.stringify(corpo),
+  headers: { "content-type": "application/json", origin: "https://hub.exemplo", ...cab } });
+
+test("api: grava a conclusão com a chave no corpo, sem devolvê-la", async () => {
+  ambiente({ HUB_CHAVE: CHAVE, HUB_URL: URL_FALSA });
+  modo = "grava"; recebido = null;
+  const r = await api.fetch(grava({ acao: "concluir", ids: ["id1"], por: "pessoa.teste", chave: "outra" })), corpo = await r.text();
+  assert.equal(r.status, 200);
+  assert.deepEqual(recebido, { chave: CHAVE, acao: "concluir", ids: ["id1"], por: "pessoa.teste" });
+  assert.deepEqual(visto, {});
+  assert.equal(JSON.parse(corpo).conclusoes.id1.por, "pessoa.teste");
+  assert.ok(!corpo.includes(CHAVE));
+});
+
+test("api: não grava pedido de outro site nem pedido torto", async () => {
+  ambiente({ HUB_CHAVE: CHAVE, HUB_URL: URL_FALSA });
+  const bom = { acao: "concluir", ids: ["id1"], por: "x" };
+  recebido = null; visto = null;
+  for (const [p, status] of [
+    [grava(bom, { origin: "https://outro.exemplo" }), 403],
+    [grava(bom, { "sec-fetch-site": "cross-site" }), 403],
+    [grava(bom, { "content-type": "text/plain" }), 403],
+    [pedido("POST"), 403],
+    [grava({ acao: "apagar", ids: ["id1"] }), 400],
+    [grava({ acao: "concluir", ids: [] }), 400],
+    [grava({ ...bom, lixo: "a".repeat(5000) }), 400],
+  ]) assert.equal((await api.fetch(p)).status, status);
+  assert.equal(visto, null);
 });
 
 test("build: publica só o hub, lendo pelo servidor; o hub.html fica como estava", () => {
