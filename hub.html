@@ -582,6 +582,11 @@ th:last-child,td:last-child{padding-right:0}
 .u-num{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:24px}
 .u-num .uso-kpi{border-radius:var(--r-md)}
 .u-num .uso-kpi .v{font-size:32px}
+.u-uso{margin-bottom:40px}
+.u-uso .u-cab h2,.u-tit{font-size:28px;font-weight:600;letter-spacing:-.02em}
+.u-uso .uso-filtros{display:flex;margin:0}
+.u-uso .uso-sub{margin-top:2px}
+.u-tit{margin:0 0 16px;scroll-margin-top:16px}
 .u-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .u-cab .seg{flex-wrap:wrap;max-width:100%;border-radius:20px}
 .mov{width:100%;border-collapse:collapse;font-size:14px}
@@ -1146,7 +1151,7 @@ function usoRender(){
   if(p)usoTabelaDias(rows); else usoTabelaPessoas(todas,rows);
 }
 function usoSelectPessoas(todas){
-  const sel=$('#usoPessoa'); const m={};
+  const sel=$('#usoPessoa'); if(!sel)return; const m={};
   todas.forEach(r=>{ m[r.chave]=r.nome; });
   if(USO_F.pessoa&&!m[USO_F.pessoa])m[USO_F.pessoa]=USO_F.pessoa;   // sem registro no monitor filtrado: segue escolhida
   const chaves=Object.keys(m).sort((a,b)=>m[a].localeCompare(m[b],'pt-BR'));
@@ -1449,7 +1454,7 @@ function usoTabelaDias(rows){
   const bd=document.createElement('tbody');
   if(!lista.length){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length; td.className='uso-vazio';
     td.textContent='Sem uso no período.'; tr.appendChild(td); bd.appendChild(tr); }
-  const mostra=USO_DIAS_TODOS?lista:lista.slice(0,31);
+  const mostra=USO_DIAS_TODOS?lista:lista.slice(0,location.hash.startsWith('#u/')?10:31);
   mostra.forEach(o=>{ const tr=document.createElement('tr');
     [[usoDiaSem(o.data)+' '+usoBR(o.data)],...(USO_F.sis?[]:[[USO_CURTO[o.sis]]]),[o.ini?(o.ini+' – '+o.fim):'—'],[usoFmtMin(o.minutos),1],...meio.map(([k])=>[usoN(o[k]),1]),
      [usoN(o.emails),1],[usoN(o.excels),1],[usoN(o.outras),1],[o.versao||'—'],[[...o.pcs].join(', ')||'—']]
@@ -1542,17 +1547,29 @@ function usoCalendario(el,rows,jan){
     nt.textContent=`O calendário mostra de segunda a sexta. Também usou em ${fds} ${fds===1?'dia':'dias'} de fim de semana — ${fds===1?'está':'estão'} na tabela "Dias de uso", abaixo.`;
     el.appendChild(nt); }
 }
+function segmentos(){
+  const bt=(attr,v,rot,on)=>`<button type="button" ${attr}="${v}" aria-pressed="${on}" class="${on?'on':''}">${rot}</button>`;
+  return `<div class="uso-seg" role="group" aria-label="Período">${[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([v,r])=>bt('data-udias',v,r,v===USO_F.dias)).join('')}</div>
+      <div class="uso-seg" role="group" aria-label="Monitor">${[['','Os dois'],['SIS-031','Monitor ACO'],['SIS-015','Monitor CRC']].map(([v,r])=>bt('data-usis',v,r,v===USO_F.sis)).join('')}</div>`;
+}
+// o painel de uso de UMA pessoa, dentro da tela dela (pedido do usuário, 03/12/2026)
+function dela(chave){
+  if(!USO_BRUTO)return corpo();
+  if(!todasLinhas().some(r=>r.chave===chave))
+    return `<p class="vazio" style="margin-bottom:24px">Sem registro de uso desta pessoa: só o Monitor ACO e o Monitor CRC registram uso.</p>`;
+  return `<section class="u-uso uso-view" aria-labelledby="uUsoT">
+    <div class="u-cab"><div><h2 id="uUsoT">Uso</h2><div class="uso-sub" id="usoSub"></div></div><div class="uso-filtros">${segmentos()}</div></div>
+    ${corpo()}</section>`;
+}
 function hero(){
   const p=USO_F.pessoa, nome=p&&p.startsWith('?')?p.slice(1).toUpperCase():p;
-  const bt=(attr,v,rot,on)=>`<button type="button" ${attr}="${v}" aria-pressed="${on}" class="${on?'on':''}">${rot}</button>`;
   return `<section class="hero uso-hero uso-view" aria-labelledby="husoT">
     <p class="rot">${p?'Uso de uma pessoa':'Quem usa, em que dias e quanto'}</p>
     <h1 class="det-nome" id="husoT">${p?esc(nome):(USO_F.sis?'Uso do '+esc(nomeDe(USO_F.sis)):'Uso dos monitores')}</h1>
     <div class="uso-sub" id="usoSub"></div>
     ${p&&!p.startsWith('?')?`<p class="uso-acoes-pessoa"><a href="#u/${encodeURIComponent(p)}">Ver as movimentações nos logs ${lu('dir',14)}</a></p>`:''}
     ${USO_BRUTO?`<div class="uso-filtros">
-      <div class="uso-seg" role="group" aria-label="Período">${[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([v,r])=>bt('data-udias',v,r,v===USO_F.dias)).join('')}</div>
-      <div class="uso-seg" role="group" aria-label="Monitor">${[['','Os dois'],['SIS-031','Monitor ACO'],['SIS-015','Monitor CRC']].map(([v,r])=>bt('data-usis',v,r,v===USO_F.sis)).join('')}</div>
+      ${segmentos()}
       <label for="usoPessoa">Colaborador <select id="usoPessoa"><option value="">Todos os colaboradores</option></select></label>
       ${p?`<a class="uso-link" href="#uso">✕ Voltar para todos</a>`:''}
     </div>`:''}
@@ -1589,7 +1606,7 @@ function corpo(){
 </div>`;
 }
 function liga(){
-  if(!USO_BRUTO)return;
+  if(!USO_BRUTO||!document.getElementById('usoView'))return;
   const todas=todasLinhas();
   USO.linhas=todas.filter(r=>!USO_F.sis||r.sistema===USO_F.sis);
   USO.assin=USO.linhas.length+'|'+USO.linhas.reduce((a,r)=>a+r.minutos+usoExtr(r)+r.aberturas+r.emails,0)+'|'+MOSTRA_MANUT;
@@ -1597,14 +1614,14 @@ function liga(){
   usoRender();
   document.querySelectorAll('[data-udias]').forEach(b=>b.onclick=()=>{ USO_F.dias=Number(b.dataset.udias); desenha(); const n=$(`[data-udias="${USO_F.dias}"]`); if(n)n.focus({preventScroll:true}); });
   document.querySelectorAll('[data-usis]').forEach(b=>b.onclick=()=>{ USO_F.sis=b.dataset.usis; desenha(); const n=$(`[data-usis="${USO_F.sis}"]`); if(n)n.focus({preventScroll:true}); });
-  $('#usoPessoa').onchange=e=>{ location.hash=e.target.value?'#uso/'+encodeURIComponent(e.target.value):'#uso'; };
+  const sel=$('#usoPessoa'); if(sel)sel.onchange=e=>{ location.hash=e.target.value?'#uso/'+encodeURIComponent(e.target.value):'#uso'; };
   $('#usoDiasTabBtn').onclick=()=>{ const tb=$('#usoDiasTab'), b=$('#usoDiasTabBtn'), ab=tb.style.display==='none';
     tb.style.display=ab?'':'none'; $('#usoDias').style.display=ab?'none':''; b.textContent=ab?'Ver gráfico':'Ver tabela'; b.setAttribute('aria-expanded',ab?'true':'false');
     if(!ab){ USO_ANIMA=false; const jan=usoJanela(); usoDias(USO.linhas.filter(r=>r.data>=jan.ini&&r.data<=jan.fim&&(!USO_F.pessoa||r.chave===USO_F.pessoa)),jan); } };
 }
 let espera=0;
 window.addEventListener('resize',()=>{ clearTimeout(espera); espera=setTimeout(()=>{ if(document.getElementById('usoView')){ USO_ANIMA=false; usoRender(); } },200); });
-return { hero, corpo, liga };
+return { hero, corpo, liga, dela };
 })();
 
 /* dados de exemplo do uso: os mesmos usuários e máquinas dos eventos de exemplo */
@@ -1656,7 +1673,7 @@ function telaUsuario(chave) {
   const hero = `<section class="hero uso-hero" aria-labelledby="husu">
     <p class="rot">Movimentações de uma pessoa</p><h1 class="det-nome" id="husu">${esc(nome)}</h1>
     <p class="hero-p" style="margin-top:12px">${evs.length ? `Última movimentação ${rel(evs[evs.length - 1].quando)} · ${plural(new Set(mq.map((m) => m.maquina)).size, "máquina", "máquinas")} · ${esc(juntaE([...new Set(mq.map((m) => nomeDe(m.sistema)))]))}` : "Nenhum evento deste usuário nos últimos 30 dias."}</p>
-    <p class="uso-acoes-pessoa"><a href="#uso/${encodeURIComponent(chave)}">Ver o uso desta pessoa ${lu("dir", 14)}</a></p></section>`;
+    ${evs.length ? `<p class="uso-acoes-pessoa"><button type="button" class="uso-link" data-irlogs>Ir para as movimentações dos logs ↓</button></p>` : ""}</section>`;
   if (!evs.length) return { escuro: false, hero, corpo: "" };
   let dia = "", linhas = "";
   for (const { e, n: vezes } of lista.slice(0, MOV_N)) {
@@ -1668,7 +1685,7 @@ function telaUsuario(chave) {
         ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}</div></div></td>
       <td><a href="#${esc(e.sistema)}">${esc(nomeDe(e.sistema))}</a></td><td class="mono tx2">${esc(e.maquina)}</td><td class="mono">${esc(e.versao)}</td></tr>`;
   }
-  const corpo = `<div class="u-num">
+  const corpo = `<h2 class="u-tit" id="uLogsT">Logs</h2><div class="u-num">
       ${tile("Aberturas", n((e) => e.tipo === "abertura"), "uma por dia, máquina e versão")}
       ${tile("Logins no SSW", n((e) => e.tipo === "login"), `${n((e) => e.tipo === "login" && e.nivel !== "info")} com problema`)}
       ${tile("Problemas", n(problema), "erros, avisos e relatos")}
@@ -1976,7 +1993,8 @@ function desenha() {
   // no detalhe de um sistema fora do normal, a faixa do topo inteira fica escura
   topo.classList.toggle("escuro", !!v.escuro);
   topo.style.background = v.escuro ? "var(--escuro)" : "";
-  if (!emUso) { heroC.innerHTML = v.hero; tela.innerHTML = v.corpo; }
+  if (!emUso) { heroC.innerHTML = v.hero; tela.innerHTML = (logsDela ? USOV.dela(pessoa) : "") + v.corpo; }
+  if (logsDela) { USO_F.pessoa = pessoa; USOV.liga(); }
   document.title = (s ? s.nome + " · " : emUso ? "Uso · " : logsDela ? pessoa + " · " : "") + "Monitoramento de Sistemas";
   const todos = SISTEMAS.map((x) => situacao(x).k), nr = todos.filter((k) => k === "ruim").length;
   marcaAba(nr ? "ruim" : todos.includes("at") ? "at" : todos.includes("ok") ? "ok" : "sem", nr);
@@ -2014,6 +2032,7 @@ $("modoUso").addEventListener("click", () => { if (USO_PRE) USO_F.sis = USO_PRE;
 function abreUsuario(chave, novaAba) {
   const h = (location.hash.startsWith("#uso") ? "#uso/" : "#u/") + encodeURIComponent(chave);
   MOV_F = "tudo"; MOV_N = 100;
+  if (!location.hash.startsWith("#uso")) USO_F.sis = "";
   if (novaAba) window.open(location.href.split("#")[0] + h, "_blank", "noopener"); else location.hash = h;
 }
 document.addEventListener("keydown", (e) => { const u = e.key === "Enter" && e.target.closest && e.target.closest("[data-usu]"); if (u) { e.preventDefault(); abreUsuario(u.dataset.usu, e.ctrlKey || e.metaKey); } });
@@ -2025,6 +2044,7 @@ document.addEventListener("click", (e) => {
   const mv = e.target.closest("[data-mov]");
   if (mv) { MOV_F = mv.dataset.mov; MOV_N = 100; desenha(); const nb = document.querySelector(`[data-mov="${MOV_F}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
   if (e.target.closest("[data-movmais]")) { MOV_N += 100; desenha(); return; }
+  if (e.target.closest("[data-irlogs]")) { $("uLogsT").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   const ba = e.target.closest("[data-area]");
   if (ba) { AREA = ba.dataset.area === AREA ? "" : ba.dataset.area; try { localStorage.setItem("hub-area", AREA); } catch (x) { /* só não lembra */ }
     desenha(); const nb = document.querySelector(`[data-area="${AREA}"]`); if (nb) nb.focus({ preventScroll: true }); return; }
