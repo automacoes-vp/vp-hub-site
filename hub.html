@@ -218,6 +218,12 @@ th:last-child,td:last-child{padding-right:0}
 .concl.feito .lu{color:#003E83}
 .concl .concl-msg{color:#C8102E}
 .r-mob{display:none}
+.tag-auto{background:#E8EEF6;color:#2A4A73}
+.autos .tab-wrap>p{margin:8px 0}
+.auto-g{border-top:1px solid var(--borda)}
+.auto-g>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;min-height:52px;padding:10px 0;cursor:pointer}
+.auto-g h3{font-size:15px;font-weight:600}
+.auto-g table{margin-bottom:12px}
 
 /* detalhe */
 .det-topo{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px 48px}
@@ -648,7 +654,7 @@ th:last-child,td:last-child{padding-right:0}
   <div class="rodape">
     <details>
       <summary>Como a situação é calculada<span class="seta"></span></summary>
-      <p><b>Fora do normal</b>: nas últimas 3 horas houve ao menos 3 problemas e mais que o triplo do normal para esse horário (média dos mesmos horários nos últimos 14 dias). <b>Atenção</b>: máquina abrindo versão antiga, usuário bloqueado no SSW ou problemas nas 24 h acima de 1,5× o normal. <b>Normal</b>: nenhum dos dois. <b>Sem sinal</b>: nenhum evento do sistema nos últimos 30 dias (ainda não tem o vp_log, ou parou de enviar); não conta como normal. Problema = erro, aviso ou login no SSW que falhou ou foi bloqueado.</p>
+      <p><b>Fora do normal</b>: nas últimas 3 horas houve ao menos 3 problemas e mais que o triplo do normal para esse horário (média dos mesmos horários nos últimos 14 dias). <b>Atenção</b>: máquina abrindo versão antiga, usuário bloqueado no SSW ou problemas nas 24 h acima de 1,5× o normal. <b>Normal</b>: nenhum dos dois. <b>Sem sinal</b>: nenhum evento do sistema nos últimos 30 dias (ainda não tem o vp_log, ou parou de enviar); não conta como normal. Problema = erro, aviso, chamado ou login no SSW que falhou ou foi bloqueado. <b>Resolvido sozinho</b>: falha do SSW ou de login em que a mesma máquina entrou ou concluiu uma tarefa no mesmo sistema em até 1 h; não conta, a não ser que repita 5 vezes ou mais no dia. Usuário bloqueado sempre conta.</p>
     </details>
     <div class="demo"><button type="button" class="btn contorno" id="configurar">Configurar leitura</button></div>
     <div class="demo" id="demo" hidden>
@@ -816,6 +822,11 @@ function gerar() {
       "A extração das coletas terminou mas o card de reversas ficou vazio, e ontem tinha várias.\n— tela Coletas · polo MCZ", "ssw", "ana.teste"));
     ev.push(evento(s15, s15.maquinas[0], new Date(AGORA - 2.2 * H), "relato", "atencao", "Cliquei em Entrar no SSW e a janela não abriu.",
       "Cliquei em Entrar no SSW e a janela não abriu.\n— tela Monitor", "nav", "carlos.teste"));
+    // falhas que a própria máquina resolve logo depois (bloco "Resolvidos sozinhos")
+    for (const [sis, k, h, volta, u] of [[s15, 1, 5, 8, "bia.teste"], [s15, 2, 3.5, 14, "davi.teste"], [s31, 2, 4, 6, "lia.teste"]]) {
+      ev.push(evento(sis, sis.maquinas[k], new Date(AGORA - h * H), "aviso", "atencao", "A sessão do SSW venceu", "a sessão guardada não vale mais", "login", u));
+      ev.push(evento(sis, sis.maquinas[k], new Date(AGORA - h * H + volta * MIN), "login", "info", "login no SSW: ok", "", "login", u));
+    }
     ev.push(evento(s8, s8.maquinas[0], new Date(AGORA - 30 * MIN), "login", "atencao", "login no SSW: bloqueado", "o SSW respondeu: «Usuário bloqueado. Procure o administrador do sistema.»", "login", "marcos.teste"));
   }
   const lista = ev.sort((a, b) => a.quando - b.quando);
@@ -897,7 +908,7 @@ const rotTipo = (e) => e.tipo === "erro" ? "Erro: " : e.tipo === "relato" ? "Rel
    Relato concluído sai das contas de situação e do "O que fazer", e continua nas listas, marcado */
 let CONCL = {}, CONCLUINTES = [], ESCOLHA = {};   // id_evento -> {por, quando}
 const feito = (e) => e.tipo === "relato" && !!CONCL[e.id_evento];
-const pendente = (e) => problema(e) && !feito(e);
+const pendente = (e) => problema(e) && !feito(e) && !AUTO.has(e);
 const idsRelato = (evs) => [...new Set(evs.filter((e) => e.tipo === "relato" && e.id_evento).map((e) => e.id_evento))];
 function ctrlRelato(ids) {
   if (!ids.length) return "";
@@ -940,7 +951,7 @@ async function clicaConclusao(bt) {
 }
 /* redesenha sem fechar o que estava aberto; cada bloco é reconhecido pelo título, porque o concluído some */
 function redesenha() {
-  const chave = (d) => (d.querySelector("summary h3") || {}).textContent || d.className;
+  const chave = (d) => ((d.querySelector("summary h3") || {}).textContent || d.className) + (d.classList.contains("auto-g") ? " auto" : "");
   const abertos = new Set([...$("tela").querySelectorAll("details[open]")].map(chave));
   indexa(); desenha();
   for (const d of $("tela").querySelectorAll("details")) if (abertos.has(chave(d))) d.open = true;
@@ -984,8 +995,58 @@ let USU = {};   // máquina -> usuário INTEIRO do último evento dela (a pessoa
    máquina mandou depois; sem nenhum, não aparece usuário (só a máquina) */
 const mascarado = (u) => !u || u === "?" || /\*/.test(u);
 const nomeUsu = (u, m) => (mascarado(u) ? USU[m] || "" : u);
+/* resolvidos sozinhos (03/12/2026): falha de SSW ou de login depois da qual a MESMA máquina, no mesmo sistema,
+   entrou ou concluiu uma tarefa em até 1 h. Sai das contas e das listas de problema e fica no bloco próprio.
+   Se a máquina repete o mesmo problema 5 vezes ou mais no dia, volta a contar. Usuário bloqueado e chamado
+   nunca se resolvem sozinhos */
+const VOLTA_MAX = H, REPETE_N = 5;
+let AUTO = new Map(), REPETIDOS = new Set();   // evento -> ms até voltar · eventos que repetiram demais
+const passageiro = (e) => problema(e) && e.tipo !== "relato" && (e.cat === "ssw" || e.cat === "login") && !/bloquead/i.test(e.titulo);
+const siteDe = (e) => (/^login no (.+?):/.exec(e.titulo) || [0, "SSW"])[1];
+function achaResolvidos() {
+  AUTO = new Map(); REPETIDOS = new Set();
+  const certos = new Map(), vezes = new Map(), cand = [];
+  for (const e of EVENTOS) {
+    const c = e.sistema + "|" + e.maquina;
+    if ((e.tipo === "login" && /: ok$/.test(e.titulo)) || e.tipo === "tarefa") { if (!certos.has(c)) certos.set(c, []); certos.get(c).push(e); }
+    if (!passageiro(e)) continue;
+    const k = c + "|" + e.titulo + "|" + e.quando.toDateString();
+    vezes.set(k, (vezes.get(k) || 0) + 1); cand.push([e, c, k]);
+  }
+  for (const [e, c, k] of cand) {
+    // login de outro site (Apisul) não prova que o do SSW voltou
+    const ok = (certos.get(c) || []).find((x) => x.quando >= e.quando && x.quando - e.quando <= VOLTA_MAX && (x.tipo === "tarefa" || siteDe(x) === siteDe(e)));
+    if (vezes.get(k) >= REPETE_N) REPETIDOS.add(e);
+    else if (ok) AUTO.set(e, ok.quando - e.quando);
+  }
+}
+const sozinho = (e) => AUTO.has(e);
+const emQuanto = (ms) => ms < MIN ? "menos de 1 min" : Math.round(ms / MIN) + " min";
+const FAZER_REPETE = "Mesmo voltando sozinho, está se repetindo: ver a máquina e a internet dela; se continuar, mandar o diagnóstico para a manutenção.";
+/* o bloco recolhido: o quê, quantas vezes, quando, em quais máquinas e em quanto tempo voltou */
+function blocoSozinhos(evs, janela, comSistema) {
+  const lista = evs.filter(sozinho);
+  if (!lista.length) return "";
+  const grupos = new Map();
+  for (const e of lista) {
+    const c = (comSistema ? e.sistema + "|" : "") + e.titulo;
+    let g = grupos.get(c); if (!g) grupos.set(c, g = { e, ev: new Map(), n: 0 });
+    g.ev.set(e, (g.ev.get(e) || 0) + 1); g.n++;
+  }
+  const html = [...grupos.values()].sort((a, b) => b.n - a.n).map((g) => {
+    const oc = [...g.ev].sort((a, b) => b[0].quando - a[0].quando), tempos = oc.map(([e]) => AUTO.get(e)).sort((a, b) => a - b);
+    const maqs = new Set(oc.map(([e]) => e.maquina)).size;
+    return `<details class="auto-g"><summary><h3>${esc(g.e.titulo)}${comSistema ? ` <span class="quieto">· ${esc(nomeDe(g.e.sistema))}</span>` : ""}</h3><span class="rot">${g.n}× · ${plural(maqs, "máquina", "máquinas")} · última ${curto(oc[0][0].quando)} · volta em ${emQuanto(tempos[Math.floor(tempos.length / 2)])}<span class="seta"></span></span></summary>
+      <div style="overflow-x:auto"><table class="mov"><thead><tr><th>Quando</th><th>Usuário e máquina</th><th>Versão</th><th class="num">Vezes</th><th>Voltou em</th></tr></thead>
+      <tbody>${oc.slice(0, 30).map(([e, n]) => `<tr><td class="mono nw">${curto(e.quando)}</td><td>${quem(e.usuario, e.maquina)}</td><td class="mono">${esc(e.versao)}</td><td class="num">${n}×</td><td class="nw">${emQuanto(AUTO.get(e))}</td></tr>`).join("")}</tbody></table></div>
+      ${oc.length > 30 ? `<p class="tx2">Mostrando as 30 mais recentes de ${oc.length}.</p>` : ""}</details>`;
+  }).join("");
+  return `<details class="ultimos autos"><summary><h2>Resolvidos sozinhos</h2><span class="rot">${plural(lista.length, "ocorrência", "ocorrências")} · ${janela}<span class="seta"></span></span></summary>
+    <div class="tab-wrap"><p class="tx2">Falhas do SSW em que a própria máquina entrou ou concluiu uma tarefa em até 1 h. Não contam na situação.</p>${html}</div></details>`;
+}
 function indexa() {
   IDX = {}; USU = {};
+  achaResolvidos();
   for (const s of SISTEMAS) IDX[s.id] = { prob: [], ev: [] };
   for (const e of EVENTOS) {
     if (!mascarado(e.usuario)) USU[e.maquina] = e.usuario;
@@ -1027,9 +1088,11 @@ function situacao(s) {
   const velhas = maquinas(s).filter((m) => m.velha && m.ativa30);
   const bloq = IDX[s.id].ev.filter((e) => e.tipo === "login" && /bloqueado/.test(e.titulo) && e.quando > t - D);
   const base = { r3, n3, r24, n24, velhas: velhas.length };
+  const rep = IDX[s.id].ev.filter((e) => REPETIDOS.has(e) && e.quando > t - D);
   if (r3 >= 3 && r3 >= 3 * n3 + 2) return { ...base, k: "ruim", porque: `${r3} problemas nas últimas 3 h; o normal é ${n1(n3)}` };
   const motivos = [];
   if (bloq.length) motivos.push("usuário bloqueado no SSW");
+  if (rep.length) motivos.push("falha do SSW repetindo na mesma máquina");
   if (velhas.length) motivos.push(`${plural(velhas.length, "máquina", "máquinas")} para reinstalar`);
   if (r24 > 1.5 * n24 + 2) motivos.push(`${r24} problemas em 24 h; o normal é ${n1(n24)}`);
   if (motivos.length) return { ...base, k: "at", porque: motivos.join(" · ") };
@@ -1106,6 +1169,11 @@ function acoesDe(s) {
     const b = bloq[bloq.length - 1];
     out.push({ k: "at", h: "Usuário bloqueado no SSW", fatos: `${hh(b.quando)} · ${quem(b.usuario, b.maquina)}`, fazer: FAZER_LOGIN.bloqueado });
   }
+  const reps = new Map();
+  for (const e of ev24) if (REPETIDOS.has(e)) { const c = e.maquina + "|" + e.titulo; if (!reps.has(c)) reps.set(c, []); reps.get(c).push(e); }
+  for (const l of reps.values()) { const u = l[l.length - 1];
+    const ja = out.find((a) => a.h === u.titulo);
+    if (ja) ja.fazer = FAZER_REPETE; else out.push({ k: "at", h: u.titulo, fatos: `${plural(l.length, "vez", "vezes")} em 24 h · ${quem(u.usuario, u.maquina)}`, fazer: FAZER_REPETE }); }
   const velhas = maquinas(s).filter((m) => m.velha && m.ativa30);
   if (velhas.length) out.push({ k: "at", h: `${plural(velhas.length, "máquina abre", "máquinas abrem")} uma versão antiga`,
     fatos: `${velhas.map((m) => `${quem(m.usuario, m.maquina)} na ${esc(m.versao)}`).join(", ")} · a atual é ${esc(s.atual)}`, fazer: FAZER_VERSAO });
@@ -1736,7 +1804,7 @@ function gerarUso() {
 /* ---------------------------------------------------------------- um usuário: só as movimentações dele */
 const linkUsu = (n) => `<span class="usu" role="link" tabindex="0" data-usu="${esc(n.toLowerCase())}" title="Ver só o que é de ${esc(n)}"><b>${esc(n)}</b></span>`;
 let MOV_F = "tudo", MOV_N = 100;
-const MOV_TIPOS = [["tudo", "Tudo", () => true], ["problemas", "Problemas", (e) => problema(e)], ["logins", "Logins no SSW", (e) => e.tipo === "login"],
+const MOV_TIPOS = [["tudo", "Tudo", () => true], ["problemas", "Problemas", (e) => pendente(e)], ["logins", "Logins no SSW", (e) => e.tipo === "login"],
   ["aberturas", "Aberturas", (e) => e.tipo === "abertura"], ["tarefas", "Tarefas", (e) => e.tipo === "tarefa"]];
 function telaUsuario(chave) {
   const evs = EVENTOS.filter((e) => nomeUsu(e.usuario, e.maquina).toLowerCase() === chave);
@@ -1765,9 +1833,9 @@ function telaUsuario(chave) {
   for (const { e, n: vezes } of lista.slice(0, MOV_N)) {
     const d = e.quando >= HOJE() ? "Hoje" : e.quando >= HOJE() - D ? "Ontem" : ddmm(e.quando) + "/" + e.quando.getFullYear();
     if (d !== dia) { dia = d; linhas += `<tr class="dia"><td colspan="5">${d}</td></tr>`; }
-    const marca = problema(e) ? G(e.tipo === "erro" ? "ruim" : "at") : `<i class="ponto"></i>`;
+    const marca = problema(e) && !sozinho(e) ? G(e.tipo === "erro" ? "ruim" : "at") : `<i class="ponto"></i>`;
     linhas += `<tr><td class="mono nw">${hh(e.quando)}</td>
-      <td class="m-oc"><div class="oc">${marca}<div>${problema(e) ? `<span class="sr">${rotTipo(e)}</span>` : ""}${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${vezes > 1 ? ` <span class="tx2">· ${vezes}×</span>` : ""}
+      <td class="m-oc"><div class="oc">${marca}<div>${problema(e) ? `<span class="sr">${rotTipo(e)}</span>` : ""}${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${sozinho(e) ? `<span class="tag-usu tag-auto">resolvido sozinho em ${emQuanto(AUTO.get(e))}</span>` : ""}${vezes > 1 ? ` <span class="tx2">· ${vezes}×</span>` : ""}
         ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}${ctrlRelato(idsRelato([e]))}</div></div></td>
       <td><a href="#${esc(e.sistema)}">${esc(nomeDe(e.sistema))}</a></td><td class="mono tx2">${esc(e.maquina)}</td><td class="mono">${esc(e.versao)}</td></tr>`;
   }
@@ -1932,8 +2000,9 @@ function home() {
           <td class="r-mob">${esc(nomeDe(e.sistema))} · ${quem(e.usuario, e.maquina)} · <span class="mono">${esc(e.versao)}</span>${n > 1 ? ` · <span class="nw">${n}× em 24 h</span>` : ""}</td></tr>`).join("")}</tbody>
       </table></div>` : `<p class="vazio">Nenhum problema nas últimas 24 h.</p>`}
     </details></section>`;
+  const auto24 = blocoSozinhos(EVENTOS.filter((e) => e.quando > t - D && (!AREA || areaDe(e.sistema) === AREA)), "24 h", true);
   const vazio = LISTA.length ? "" : `<p class="vazio" style="padding:8px 0 24px">Nenhum sistema de ${esc(AREA)} está no hub ainda.</p>`;
-  return { escuro: false, hero, corpo: vazio + corpo };
+  return { escuro: false, hero, corpo: vazio + corpo + (auto24 ? `<section class="grupo">${auto24}</section>` : "") };
 }
 
 function detalhe(s) {
@@ -1944,7 +2013,7 @@ function detalhe(s) {
       <p class="hero-p" style="margin-top:20px">Nenhum evento deste sistema nos últimos 30 dias: o hub não sabe como ele está. Os dados aparecem aqui quando as máquinas receberem a versão com o vp_log.</p></div>
   </section>` };
   const ini = pts[0].a, evs = IDX[s.id].ev.filter((e) => e.quando >= ini && e.quando <= AGORA && !feito(e));
-  const probs = evs.filter(problema), acs = acoesDe(s), escuro = st.k === "ruim";
+  const probs = evs.filter(pendente), acs = acoesDe(s), escuro = st.k === "ruim";
   const ticks = [0, Math.round(pts.length / 4), Math.round(pts.length / 2), Math.round(3 * pts.length / 4), pts.length - 1].map((i) => P.rot(pts[i].a));
   const pico = pts.reduce((a, b) => (b.n > a.n ? b : a), pts[0]);
   const grupos = agrupa(probs).sort((a, b) => b.ev[b.ev.length - 1].quando - a.ev[a.ev.length - 1].quando);
@@ -1984,6 +2053,7 @@ function detalhe(s) {
             <div><span class="rot">O que fazer</span><p class="fz" style="margin-top:8px">${esc(fazerDe(s, g.t))}</p></div></div></details>`;
       }).join("")}</div>` : `<div class="grupos"><p class="vazio">Nenhum problema ${P.janela}.</p></div>`}
     </section>
+    ${evs.some(sozinho) ? `<section class="bloco">${blocoSozinhos(evs, P.janela, false)}</section>` : ""}
     <section class="bloco" aria-labelledby="tm">
       <div class="bloco-cab"><h2 id="tm">Máquinas e versões instaladas</h2><span class="rot">${nVel} para reinstalar · ${nDia} ${nDia === 1 ? "atualizada" : "atualizadas"}</span></div>
       <div class="cartao">${tabelaMaquinas(maqs, s)}</div>
