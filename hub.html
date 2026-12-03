@@ -469,7 +469,7 @@ let FALHOU_EM = null;                  // hora da última tentativa que falhou
 const MIN = 60e3, H = 60 * MIN, D = 24 * H;
 
 const SISTEMAS = [
-  { id: "SIS-031", nome: "Monitor ACO", area: "ACO", atual: "5.0 (25/11)", taxa: .045,
+  { id: "SIS-031", nome: "Monitor ACO", area: "ACO", atual: "6.1", taxa: .045,
     maquinas: [["PC-ACO-01", "5.0 (25/11)"], ["PC-ACO-02", "5.0 (25/11)"], ["PC-ACO-03", "5.0 (25/11)"], ["PC-ACO-04", "5.0 (23/11)"], ["PC-ACO-05", "5.0 (25/11)"], ["PC-ACO-06", "5.0 (25/11)"]],
     erros: [
       { id: "nav", t: "O navegador do robô caiu", cat: "nav", tipo: "aviso", so: true, d: "extração 455 · repetindo em modo conservador\nConnection closed while reading from the driver", f: "Máquina com pouca memória livre: fechar programas pesados e abrir o Monitor de novo. Se repetir todo dia na mesma máquina, avisar a manutenção." },
@@ -712,6 +712,20 @@ function indexa() {
   for (const e of EVENTOS) {
     if (!mascarado(e.usuario)) USU[e.maquina] = e.usuario;
     const i = IDX[e.sistema]; if (!i) continue; i.ev.push(e); if (problema(e)) i.prob.push(e.quando.getTime());
+  }
+  versoesAtuais();
+}
+/* versão atual de cada sistema, sozinha (03/12/2026): a mais nova que alguma máquina do time abriu nos dados
+   lidos (30 dias), nunca abaixo da escrita no catálogo. A máquina de manutenção (MAQUINAS_FORA) não conta, mesmo
+   com o ⚙ ligado: é nela que as builds são testadas antes de divulgar. No modo exemplo vale só o catálogo. */
+function versoesAtuais() {
+  const fonte = BRUTO.length ? BRUTO : EVENTOS;
+  for (const s of SISTEMAS) {
+    if (s.base == null) s.base = s.atual;
+    let a = s.base;
+    if (MODO !== "exemplo") for (const e of fonte)
+      if (e.sistema === s.id && e.tipo === "abertura" && e.versao && !MAQUINAS_FORA.has(String(e.maquina || "").toUpperCase()) && cmpVersao(e.versao, a) > 0) a = e.versao;
+    s.atual = a;
   }
 }
 function lb(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
@@ -1016,7 +1030,7 @@ function detalhe(s) {
 
 /* máquinas: as que pedem ação ficam à vista (linha invertida); as atualizadas, recolhidas quando são muitas */
 function tabelaMaquinas(maqs, s) {
-  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td>${m.usuario ? `<b>${esc(m.usuario)}</b><br>` : ""}<span class="mono quieto">${esc(m.maquina)}</span></td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a do catálogo</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
+  const linha = (m) => `<tr class="${m.velha ? "critica" : ""}"><td>${m.usuario ? `<b>${esc(m.usuario)}</b><br>` : ""}<span class="mono quieto">${esc(m.maquina)}</span></td><td class="mono">${esc(m.versao)}</td><td>${m.quando ? rel(m.quando) : "nunca"}</td><td>${m.velha ? `<b>Reinstalar para ${esc(s.atual)}</b>` : m.nova ? `<span class="quieto">Mais nova que a divulgada</span>` : m.quando ? `<span class="quieto">Atualizada</span>` : `<span class="quieto">Não abriu</span>`}</td></tr>`;
   const tab = (l, cab) => `<table class="maq"><colgroup><col style="width:28%"><col style="width:22%"><col style="width:24%"><col style="width:26%"></colgroup>${cab ? "<thead><tr><th>Usuário</th><th>Versão</th><th>Última abertura</th><th>Ação</th></tr></thead>" : ""}<tbody>${l.map(linha).join("")}</tbody></table>`;
   const pend = maqs.filter((m) => m.velha || !m.quando), emDia = maqs.filter((m) => !m.velha && m.quando);
   if (emDia.length <= 4) return tab(maqs, true);
