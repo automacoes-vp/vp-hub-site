@@ -1023,7 +1023,7 @@ const nomeUsu = (u, m) => (mascarado(u) ? USU[m] || "" : u);
    nunca se resolvem sozinhos */
 const VOLTA_MAX = H, REPETE_N = 5, REPETE_JANELA = 15 * MIN;
 let AUTO = new Map(), REPETIDOS = new Set();   // evento -> ms até voltar · eventos que repetiram demais
-const passageiro = (e) => problema(e) && e.tipo !== "relato" && (e.cat === "ssw" || e.cat === "login") && !/bloquead/i.test(e.titulo);
+const passageiro = (e) => problema(e) && e.tipo !== "relato" && (e.cat === "ssw" || e.cat === "ext" || e.cat === "login") && !/bloquead/i.test(e.titulo);
 const siteDe = (e) => (/^login no (.+?):/.exec(e.titulo) || [0, "SSW"])[1];
 function achaResolvidos() {
   AUTO = new Map(); REPETIDOS = new Set();
@@ -1922,7 +1922,7 @@ function aviso(html) {
 const AVISOS_CFG = "hub-avisos";
 function lePref() { try { return localStorage.getItem(AVISOS_CFG); } catch (e) { return null; } }
 function gravaPref(v) { try { localStorage.setItem(AVISOS_CFG, v); } catch (e) { /* sem armazenamento: vale até recarregar */ } }
-let AVISOS_PREF = lePref();
+let AVISOS_PREF = lePref(), TESTOU = false;
 function estadoAvisos() {
   if (!("Notification" in window)) return "sem";
   if (Notification.permission === "denied") return "bloq";
@@ -1937,7 +1937,7 @@ function pintaAvisos() {
     pedir: "Notificação no Windows quando aparecer erro vermelho. Vale com o hub aberto numa aba, mesmo minimizado.",
     off: "Desligados neste navegador.",
     on: "Ligados. Mantenha o hub aberto numa aba (pode estar minimizado).",
-  }[k];
+  }[k] + (k === "on" && TESTOU ? "</p><p>Teste enviado. Se não apareceu, o Windows está segurando: em Configurações &gt; Sistema &gt; Notificações, ligue o seu navegador e desligue o “Não incomodar”." : "");
   const botoes = k === "pedir" || k === "off" ? bt("ativar", "Ativar avisos") : k === "on" ? bt("teste", "Mostrar um teste") + bt("desligar", "Desligar", " contorno") : "";
   $("avisosPop").innerHTML = `<b>Avisos do Windows</b><p>${texto}</p>${botoes ? `<div class="av-bts">${botoes}</div>` : ""}`;
   $("ativarAvisos").hidden = k !== "pedir";
@@ -1951,12 +1951,15 @@ function notifica(titulo, corpo, tag, sis) {
   } catch (e) { /* navegador que não deixa a página notificar: fica o pop-up de dentro dela */ }
 }
 async function clicaAvisos(acao) {
-  if (acao === "teste") return notifica("Hub dos Sistemas: teste", "É assim que um erro vermelho vai aparecer.", "hub-teste", "");
+  if (acao === "teste") {   // marca nova a cada clique: com a mesma, o navegador troca a anterior sem mostrar de novo
+    notifica("Hub dos Sistemas: teste", "É assim que um erro vermelho vai aparecer.", "hub-teste-" + Date.now(), "");
+    TESTOU = true; return pintaAvisos();
+  }
   if (acao === "desligar") { gravaPref(AVISOS_PREF = "off"); return pintaAvisos(); }
   if (estadoAvisos() === "pedir") { try { await Notification.requestPermission(); } catch (e) { /* fica como está */ } }
   gravaPref(AVISOS_PREF = "on");
   pintaAvisos();
-  if (estadoAvisos() === "on") notifica("Avisos ligados", "Erro vermelho novo vai aparecer assim, com o hub aberto numa aba.", "hub-teste", "");
+  if (estadoAvisos() === "on") notifica("Avisos ligados", "Erro vermelho novo vai aparecer assim, com o hub aberto numa aba.", "hub-ligado-" + Date.now(), "");
   else if (estadoAvisos() === "bloq") $("ajuste").open = true;   // mostra como liberar
 }
 
@@ -1984,12 +1987,12 @@ function avisaNovos() {
       if (POP_ULT.has(c) && AGORA - POP_ULT.get(c) < POP_REPETE) continue;
       POP_ULT.set(c, +AGORA);
       const n = nomeUsu(e.usuario, e.maquina);
-      novos.push({ sis: e.sistema, tit: e.titulo, sub: `${n ? n + " · " : ""}${e.maquina} · ${curto(e.quando)}`, tag: c });
+      novos.push({ sis: e.sistema, tit: e.titulo, sub: `${n ? n + " · " : ""}${e.maquina} · ${curto(e.quando)}`, tag: chaveEv(e) });
     }
-    for (const s of ruins) if (!RUINS.has(s.id)) novos.push({ sis: s.id, tit: "Ficou fora do normal", sub: cap(situacao(s).porque), tag: "ruim|" + s.id });
+    for (const s of ruins) if (!RUINS.has(s.id)) novos.push({ sis: s.id, tit: "Ficou fora do normal", sub: cap(situacao(s).porque), tag: "ruim|" + s.id + "|" + Math.floor(AGORA / H) });
     for (const p of novos) POPS.unshift({ id: ++POP_N, sis: p.sis, tit: p.tit, sub: p.sub });
     // muitos de uma vez viram uma notificação só
-    if (novos.length > 3) notifica(`${novos.length} avisos novos no hub`, novos.slice(0, 4).map((p) => `${nomeDe(p.sis)}: ${p.tit}`).join("\n"), "hub-varios", "");
+    if (novos.length > 3) notifica(`${novos.length} avisos novos no hub`, novos.slice(0, 4).map((p) => `${nomeDe(p.sis)}: ${p.tit}`).join("\n"), "hub-varios-" + +AGORA, "");
     else for (const p of novos) notifica(`${nomeDe(p.sis)}: ${p.tit}`, p.sub, p.tag, p.sis);
   }
   for (const k of ESPERA.keys()) if (!segura.has(k)) ESPERA.delete(k);
