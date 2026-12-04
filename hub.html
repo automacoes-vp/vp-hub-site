@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* Hub dos Sistemas — estrutura do layout "Swiss Ink" (Stitch) com o acabamento do "Auralis":
-   - preto significa problema: o painel escuro só existe quando há sistema fora do normal;
-   - marca de situação = quadrado cheio (fora do normal), hachurado (atenção), vazio (normal), sempre com texto;
-   - laranja só nas barras acima do dobro do normal; azul só em links e foco sobre o claro;
+   - preto significa problema: o painel escuro só existe quando há sistema para resolver agora;
+   - marca de situação = quadrado cheio (resolver agora), hachurado (atenção), vazio (sem problemas), sempre com texto;
+   - azul só em links e foco sobre o claro;
    - fundo off-white quente, cartões brancos com borda finíssima e cantos grandes, sem sombra; muito respiro. */
 :root{
   --f:"Geist","Segoe UI",system-ui,sans-serif;
@@ -131,11 +131,6 @@ button,select{font:inherit;color:inherit}
 .seg button:hover{color:var(--tinta)}
 .seg button[aria-pressed="true"]{background:var(--cartao);color:#111;box-shadow:0 0 0 1px var(--borda)}
 .escuro .seg button[aria-pressed="true"]{background:#fff;box-shadow:none}
-.legenda{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--tinta3);font-size:13px}
-.legenda span{display:inline-flex;align-items:center;gap:8px}
-.lg-b{display:inline-block;width:10px;height:10px;border:1px solid currentColor;border-radius:2px}
-.lg-b.alto{background:var(--alerta);border-color:var(--alerta)}
-.lg-n{display:inline-block;width:18px;border-top:1.5px dashed currentColor}
 .secao-tit{display:flex;align-items:baseline;gap:12px;margin:40px 0 0}
 
 .incidente{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,4fr) minmax(0,5fr);gap:32px;padding:32px 0;border-bottom:1px solid var(--borda)}
@@ -163,10 +158,8 @@ button,select{font:inherit;color:inherit}
 .grade{position:absolute;left:-28px;right:0;border-top:1px solid var(--borda);pointer-events:none}
 .grade span{position:absolute;left:0;top:-8px;font:400 12px/1 var(--fm);color:var(--tinta3)}
 .col{position:relative;display:flex;flex:1 1 0;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;height:100%}
-.col i{display:block;width:100%;max-width:var(--bw,16px);border:1px solid var(--tinta);border-bottom:0;border-radius:3px 3px 0 0}
-.col i.alto{background:var(--alerta);border-color:var(--alerta)}
-.col em{font:500 12px/1 var(--fm);font-style:normal;color:var(--alerta);margin-bottom:5px}
-.claro-campo .col em{color:var(--tinta)}
+.col i{display:block;width:100%;max-width:var(--bw,16px);background:var(--tinta);border-radius:3px 3px 0 0}
+.col em{font:500 12px/1 var(--fm);font-style:normal;color:var(--tinta);margin-bottom:5px}
 .col:hover i{opacity:.7}
 .barras svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .eixo{display:flex;justify-content:space-between;margin-top:8px;font:400 12px/1 var(--fm);color:var(--tinta3);text-transform:uppercase}
@@ -370,7 +363,7 @@ th:last-child,td:last-child{padding-right:0}
 .hero.compacto .placar{margin-top:0;padding-top:0;border-top:0;justify-self:end;text-align:right}
 
 .ferramentas{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:16px 0;border-top:1px solid var(--borda);border-bottom:1px solid var(--borda)}
-.ferramentas .legenda{margin-right:auto}
+.ferramentas>.rot{margin-right:auto}
 .grupo{margin-top:36px}
 .grupo>h2{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-size:22px;font-weight:600;letter-spacing:-.02em}
 .grupo>h2 .rot{margin-left:4px}
@@ -399,6 +392,12 @@ th:last-child,td:last-child{padding-right:0}
 .seta-txt{flex:none}
 .cm-por{margin-top:4px;font-size:13px;line-height:1.45;color:var(--tinta2)}
 .cm-por+.cm-acao{margin-top:12px}
+.cm-det,.p-det{overflow-wrap:anywhere;border-left:2px solid #C9C9C6;padding-left:10px}
+.cm-det{display:block;margin-top:8px}
+table.mov td.oq{min-width:220px;overflow-wrap:anywhere}
+.oq-tudo{margin-top:8px;font-size:13px}
+.oq-tudo summary{cursor:pointer;padding:6px 0}
+.oq-tudo pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;margin:6px 0 0}
 .cm.ok .cm-por{margin-top:0;font-size:14px}
 .cm.ok{background:var(--d-ok-bg);border-color:#C3D3EA;box-shadow:inset 0 5px 0 var(--d-ok)}
 .cm.at{background:var(--d-at-bg);border-color:#F3CF9C;box-shadow:inset 0 5px 0 var(--alerta)}
@@ -675,13 +674,13 @@ th:last-child,td:last-child{padding-right:0}
   <div class="rodape">
     <details>
       <summary>Como a situação é calculada<span class="seta"></span></summary>
-      <p><b>Fora do normal</b>: nas últimas 3 horas houve ao menos 3 problemas e mais que o triplo do normal para esse horário (média dos mesmos horários nos últimos 14 dias). <b>Atenção</b>: máquina abrindo versão antiga, usuário bloqueado no SSW ou problemas nas 24 h acima de 1,5× o normal. <b>Normal</b>: nenhum dos dois. <b>Sem sinal</b>: nenhum evento do sistema nos últimos 30 dias (ainda não tem o vp_log, ou parou de enviar); não conta como normal. Problema = erro, aviso, chamado ou login no SSW que falhou ou foi bloqueado. <b>Resolvido sozinho</b>: falha do SSW ou de login em que a mesma máquina entrou ou concluiu uma tarefa no mesmo sistema em até 1 h; não conta, a não ser que a mesma máquina repita 5 vezes ou mais em 15 minutos. Usuário bloqueado sempre conta.</p>
+      <p><b>Resolver agora</b>: 3 problemas ou mais nas últimas 3 horas. <b>Atenção</b>: algum problema nas últimas 24 horas, usuário bloqueado no SSW ou máquina abrindo versão antiga. <b>Sem problemas</b>: nada disso. <b>Sem sinal</b>: nenhum evento do sistema nos últimos 30 dias (ainda não tem o vp_log, ou parou de enviar). Problema = erro, aviso, chamado ou login no SSW que falhou ou foi bloqueado. <b>Passageiro do SSW</b>: todo aviso de SSW ou de login, e o erro do SSW em que a mesma máquina entrou ou concluiu uma tarefa no mesmo sistema em até 1 h; não conta, a não ser que a mesma máquina repita 5 vezes ou mais em 15 minutos. Erro do SSW sem volta e usuário bloqueado contam.</p>
     </details>
     <div class="demo"><button type="button" class="btn contorno" id="configurar">Configurar leitura</button></div>
     <div class="demo" id="demo" hidden>
       <span class="rot">Dados de exemplo</span>
       <label>leitura <select id="sim"><option value="dados">com dados</option><option value="lendo">lendo</option><option value="vazio">sem dados</option><option value="falha">falha na leitura</option></select></label>
-      <label>cenário <select id="cenario"><option value="agora">com problemas</option><option value="atencao">só atenção</option><option value="normal">tudo normal</option></select></label>
+      <label>cenário <select id="cenario"><option value="agora">com problemas</option><option value="atencao">só atenção</option><option value="normal">sem problemas</option></select></label>
     </div>
   </div>
 </footer>
@@ -767,7 +766,7 @@ try { const a = localStorage.getItem("hub-area"); if (AREAS.includes(a)) AREA = 
 const AREA_SIGLA = { "": "TODAS", "Fiscal e Financeiro": "FIN", "Tráfego": "TRF" };
 const COR_PZ = { ruim: "var(--d-ruim)", at: "var(--alerta)", ok: "var(--d-ok)", sem: "var(--borda2)" };
 function cartoesArea() {
-  const Q = { ruim: "fora do normal", at: "atenção", ok: "normais", sem: "sem sinal" };
+  const Q = { ruim: "para resolver agora", at: "atenção", ok: "sem problemas", sem: "sem sinal" };
   return `<nav class="areas-g" aria-label="Filtrar por área">${["", ...AREAS].map((a) => {
     const n = { ruim: 0, at: 0, ok: 0, sem: 0 };
     SISTEMAS.filter((x) => !a || areaDe(x.id) === a).forEach((x) => n[situacao(x).k]++);
@@ -806,7 +805,7 @@ function gerar() {
         if (q < AGORA) ev.push(evento(s, m, q, e.tipo, e.tipo === "erro" ? "erro" : "atencao", e.t, e.d, e.cat, escolhe(USUARIOS)));
       }
     }
-    // aberturas e logins: dias úteis dos últimos 30 dias (no cenário "tudo normal", todas na versão atual)
+    // aberturas e logins: dias úteis dos últimos 30 dias (no cenário "sem problemas", todas na versão atual)
     for (let dd = 29; dd >= 0; dd--) {
       const dia = new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() - dd);
       if (dia.getDay() === 0 || dia.getDay() === 6) continue;
@@ -851,7 +850,7 @@ function gerar() {
     ev.push(evento(s8, s8.maquinas[0], new Date(AGORA - 30 * MIN), "login", "atencao", "login no SSW: bloqueado", "o SSW respondeu: «Usuário bloqueado. Procure o administrador do sistema.»", "login", "marcos.teste"));
   }
   const lista = ev.sort((a, b) => a.quando - b.quando);
-  // no cenário "tudo normal" as últimas 24 h ficam limpas
+  // no cenário "sem problemas" as últimas 24 h ficam limpas
   return CENARIO === "normal" ? lista.filter((e) => !problema(e) || e.quando < AGORA - D) : lista;
 }
 let _id = 0;
@@ -988,12 +987,12 @@ async function desfaz(bt) {
 /* ícones do Lucide (lucide.dev, licença ISC), embutidos: o hub abre do disco e sem rede */
 const LU = {"ruim": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/> <line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>", "at": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"/> <path d=\"M12 9v4\"/> <path d=\"M12 17h.01\"/>", "ok": "<circle cx=\"12\" cy=\"12\" r=\"10\"/> <path d=\"m9 12 2 2 4-4\"/>", "sem": "<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\"/> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\"/> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\"/> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\"/> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\"/> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\"/> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\"/> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\"/>", "atualizar": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/> <path d=\"M21 3v5h-5\"/> <path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/> <path d=\"M8 16H3v5\"/>", "dir": "<path d=\"M5 12h14\"/> <path d=\"m12 5 7 7-7 7\"/>", "esq": "<path d=\"m12 19-7-7 7-7\"/> <path d=\"M19 12H5\"/>", "abaixo": "<path d=\"m6 9 6 6 6-6\"/>"};
 const lu = (n, px = 16, cls = "") => `<svg class="lu ${cls}" width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LU[n]}</svg>`;
-/* marca de situação: vermelho (fora do normal), laranja (atenção), azul (funcionando), cinza (sem sinal) */
+/* marca de situação: vermelho (resolver agora), laranja (atenção), azul (funcionando), cinza (sem sinal) */
 function G(k, px = 10) {
   const kk = ["ruim", "at", "ok", "sem"].includes(k) ? k : "sem";
   return lu(kk, Math.max(px, 16), "g g-" + kk);
 }
-const ROT = { ok: "Normal", at: "Atenção", ruim: "Fora do normal", sem: "Sem sinal" };
+const ROT = { ok: "Sem problemas", at: "Atenção", ruim: "Resolver agora", sem: "Sem sinal" };
 
 /* ---------------------------------------------------------------- cálculo */
 let EVENTOS = [], IDX = {}, PER = "24h", SIM = "dados", LIDO = AGORA;
@@ -1007,9 +1006,9 @@ function filtraMaq() {
   indexa();
 }
 const PERIODOS = {
-  "24h": { nome: "24 h", unid: "hora", janela: "nas últimas 24 h", n: 24, tam: H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), AGORA.getHours() + 1), ref: [...Array(14)].map((_, k) => (k + 1) * D), base: "média do mesmo horário nos últimos 14 dias", rot: (a) => String(a.getHours()).padStart(2, "0") + "h" },
-  "7d": { nome: "7 dias", unid: "período de 6 h", janela: "nos últimos 7 dias", n: 28, tam: 6 * H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), Math.ceil((AGORA.getHours() + 1) / 6) * 6), ref: [7, 14, 21, 28].map((k) => k * D), base: "média do mesmo dia e horário nas 4 semanas anteriores", rot: (a) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][a.getDay()] + " " + String(a.getHours()).padStart(2, "0") + "h" },
-  "30d": { nome: "30 dias", unid: "dia", janela: "nos últimos 30 dias", n: 30, tam: D, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() + 1), ref: [35, 42, 49, 56].map((k) => k * D), base: "média do mesmo dia da semana, de 5 a 8 semanas antes", rot: (a) => ddmm(a) }
+  "24h": { nome: "24 h", unid: "hora", janela: "nas últimas 24 h", n: 24, tam: H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), AGORA.getHours() + 1), rot: (a) => String(a.getHours()).padStart(2, "0") + "h" },
+  "7d": { nome: "7 dias", unid: "período de 6 h", janela: "nos últimos 7 dias", n: 28, tam: 6 * H, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate(), Math.ceil((AGORA.getHours() + 1) / 6) * 6), rot: (a) => ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"][a.getDay()] + " " + String(a.getHours()).padStart(2, "0") + "h" },
+  "30d": { nome: "30 dias", unid: "dia", janela: "nos últimos 30 dias", n: 30, tam: D, fim: () => new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() + 1), rot: (a) => ddmm(a) }
 };
 let USU = {};   // máquina -> usuário INTEIRO do último evento dela (a pessoa vem antes da máquina nos textos)
 /* até 02/12/2026 o vp_log mascarava o usuário ("abc***"): esses eventos usam o usuário inteiro que a mesma
@@ -1043,10 +1042,24 @@ function achaResolvidos() {
   for (const [e, c] of cand) {
     // login de outro site (Apisul) não prova que o do SSW voltou
     const ok = (certos.get(c) || []).find((x) => x.quando >= e.quando && x.quando - e.quando <= VOLTA_MAX && (x.tipo === "tarefa" || siteDe(x) === siteDe(e)));
-    if (!REPETIDOS.has(e) && ok) AUTO.set(e, ok.quando - e.quando);
+    if (REPETIDOS.has(e)) continue;
+    // aviso amarelo e login que falhou são passageiros mesmo sem registro de volta; erro vermelho precisa da volta
+    if (ok) AUTO.set(e, ok.quando - e.quando); else if (e.tipo !== "erro") AUTO.set(e, null);
   }
 }
 const sozinho = (e) => AUTO.has(e);
+const voltaDe = (e) => AUTO.get(e) == null ? "sem registro" : emQuanto(AUTO.get(e));
+/* o que ocorreu, em uma linha, tirado do detalhe que o sistema mandou (num traceback, a última linha é a que diz) */
+function resumoDet(e) {
+  const l = String(e.detalhe || "").replace(/^\(repetiu \d+ vez(es)?\)\s*/, "").split("\n").map((x) => x.trim()).filter(Boolean);
+  if (!l.length) return "o sistema não mandou detalhe";
+  const t = /^Traceback/.test(l[0]) ? l[l.length - 1] : l[0];
+  return t.length > 160 ? t.slice(0, 157) + "…" : t;
+}
+function ultimaDe(evs) {
+  const u = evs[evs.length - 1], n = nomeUsu(u.usuario, u.maquina);
+  return `Última ${curto(u.quando)} · ${n ? n + " · " : ""}${u.maquina}: ${resumoDet(u)}`;
+}
 const emQuanto = (ms) => ms < MIN ? "menos de 1 min" : Math.round(ms / MIN) + " min";
 const FAZER_REPETE = "Repetiu muitas vezes em poucos minutos: ver a máquina e a internet dela; se continuar, mandar o diagnóstico para a manutenção.";
 /* o bloco recolhido: o quê, quantas vezes, quando, em quais máquinas e em quanto tempo voltou */
@@ -1060,15 +1073,16 @@ function blocoSozinhos(evs, janela, comSistema) {
     g.ev.set(e, (g.ev.get(e) || 0) + 1); g.n++;
   }
   const html = [...grupos.values()].sort((a, b) => b.n - a.n).map((g) => {
-    const oc = [...g.ev].sort((a, b) => b[0].quando - a[0].quando), tempos = oc.map(([e]) => AUTO.get(e)).sort((a, b) => a - b);
+    const oc = [...g.ev].sort((a, b) => b[0].quando - a[0].quando), tempos = oc.map(([e]) => AUTO.get(e)).filter((x) => x != null).sort((a, b) => a - b);
     const maqs = new Set(oc.map(([e]) => e.maquina)).size;
-    return `<details class="auto-g"><summary><h3>${esc(g.e.titulo)}${comSistema ? ` <span class="quieto">· ${esc(nomeDe(g.e.sistema))}</span>` : ""}</h3><span class="rot">${g.n}× · ${plural(maqs, "máquina", "máquinas")} · última ${curto(oc[0][0].quando)} · volta em ${emQuanto(tempos[Math.floor(tempos.length / 2)])}<span class="seta"></span></span></summary>
-      <div style="overflow-x:auto"><table class="mov"><thead><tr><th>Quando</th><th>Usuário e máquina</th><th>Versão</th><th class="num">Vezes</th><th>Voltou em</th></tr></thead>
-      <tbody>${oc.slice(0, 30).map(([e, n]) => `<tr><td class="mono nw">${curto(e.quando)}</td><td>${quem(e.usuario, e.maquina)}</td><td class="mono">${esc(e.versao)}</td><td class="num">${n}×</td><td class="nw">${emQuanto(AUTO.get(e))}</td></tr>`).join("")}</tbody></table></div>
+    return `<details class="auto-g"><summary><h3>${esc(g.e.titulo)}${comSistema ? ` <span class="quieto">· ${esc(nomeDe(g.e.sistema))}</span>` : ""}</h3><span class="rot">${g.n}× · ${plural(maqs, "máquina", "máquinas")} · última ${curto(oc[0][0].quando)} · ${tempos.length ? "volta em " + emQuanto(tempos[Math.floor(tempos.length / 2)]) : "sem registro de volta"}<span class="seta"></span></span></summary>
+      <div style="overflow-x:auto"><table class="mov"><thead><tr><th>Quando</th><th>Usuário e máquina</th><th>Versão</th><th class="num">Vezes</th><th>Voltou em</th><th>O que ocorreu</th></tr></thead>
+      <tbody>${oc.slice(0, 30).map(([e, n]) => `<tr><td class="mono nw">${curto(e.quando)}</td><td>${quem(e.usuario, e.maquina)}</td><td class="mono">${esc(e.versao)}</td><td class="num">${n}×</td><td class="nw">${voltaDe(e)}</td><td class="oq">${esc(resumoDet(e))}</td></tr>`).join("")}</tbody></table></div>
+      <details class="oq-tudo"><summary>Detalhe completo da última</summary><pre>${esc(oc[0][0].detalhe || "(sem detalhe)")}</pre></details>
       ${oc.length > 30 ? `<p class="tx2">Mostrando as 30 mais recentes de ${oc.length}.</p>` : ""}</details>`;
   }).join("");
-  return `<details class="ultimos autos"><summary><h2>Resolvidos sozinhos</h2><span class="rot">${plural(lista.length, "ocorrência", "ocorrências")} · ${janela}<span class="seta"></span></span></summary>
-    <div class="tab-wrap"><p class="tx2">Falhas do SSW em que a própria máquina entrou ou concluiu uma tarefa em até 1 h. Não contam na situação.</p>${html}</div></details>`;
+  return `<details class="ultimos autos"><summary><h2>Passageiros do SSW</h2><span class="rot">${plural(lista.length, "ocorrência", "ocorrências")} · ${janela}<span class="seta"></span></span></summary>
+    <div class="tab-wrap"><p class="tx2">Avisos de SSW e de login, e erros do SSW em que a própria máquina voltou em até 1 h. Não contam na situação.</p>${html}</div></details>`;
 }
 function indexa() {
   IDX = {}; USU = {};
@@ -1095,34 +1109,31 @@ function versoesAtuais() {
 }
 function lb(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
 const conta = (sid, a, b) => { const p = IDX[sid].prob; return lb(p, b) - lb(p, a); };
-const normalDe = (sid, a, b, refs) => refs.reduce((t, o) => t + conta(sid, a - o, b - o), 0) / refs.length;
 function serie(sid, per) {
   const P = PERIODOS[per], fim = P.fim().getTime(), out = [];
   for (let i = 0; i < P.n; i++) {
     const a = fim - (P.n - i) * P.tam, b = a + P.tam;
-    out.push({ a: new Date(a), b: new Date(b), n: conta(sid, a, Math.min(b, AGORA.getTime() + 1)), normal: normalDe(sid, a, b, P.ref) });
+    out.push({ a: new Date(a), b: new Date(b), n: conta(sid, a, Math.min(b, AGORA.getTime() + 1)) });
   }
   return out;
 }
-const alto = (p) => p.n > 2 * p.normal + 1;
-const DIAS14 = [...Array(14)].map((_, k) => (k + 1) * D);
+const RUIM_N = 3;   // problemas nas últimas 3 h que põem o sistema em "resolver agora"
 function situacao(s) {
-  // sem sinal: nenhum evento deste sistema no que o App da Web devolve (30 dias). Não é "normal": o hub não sabe nada dele.
-  if (MODO !== "exemplo" && !IDX[s.id].ev.length) return { r3: 0, n3: 0, r24: 0, n24: 0, velhas: 0, k: "sem", porque: "nenhum evento nos últimos 30 dias" };
-  const t = AGORA.getTime(), r3 = conta(s.id, t - 3 * H, t + 1), n3 = normalDe(s.id, t - 3 * H, t, DIAS14);
-  const r24 = conta(s.id, t - D, t + 1), n24 = normalDe(s.id, t - D, t, DIAS14);
+  // sem sinal: nenhum evento deste sistema no que o App da Web devolve (30 dias). Não é "sem problemas": o hub não sabe nada dele.
+  if (MODO !== "exemplo" && !IDX[s.id].ev.length) return { r3: 0, r24: 0, velhas: 0, k: "sem", porque: "nenhum evento nos últimos 30 dias" };
+  const t = AGORA.getTime(), r3 = conta(s.id, t - 3 * H, t + 1), r24 = conta(s.id, t - D, t + 1);
   const velhas = maquinas(s).filter((m) => m.velha && m.ativa30);
   const bloq = IDX[s.id].ev.filter((e) => e.tipo === "login" && /bloqueado/.test(e.titulo) && e.quando > t - D);
-  const base = { r3, n3, r24, n24, velhas: velhas.length };
+  const base = { r3, r24, velhas: velhas.length };
   const rep = IDX[s.id].ev.filter((e) => REPETIDOS.has(e) && e.quando > t - D);
-  if (r3 >= 3 && r3 >= 3 * n3 + 2) return { ...base, k: "ruim", porque: `${r3} problemas nas últimas 3 h; o normal é ${n1(n3)}` };
+  if (r3 >= RUIM_N) return { ...base, k: "ruim", porque: `${r3} problemas nas últimas 3 h` };
   const motivos = [];
   if (bloq.length) motivos.push("usuário bloqueado no SSW");
   if (rep.length) motivos.push("falha do SSW repetindo na mesma máquina");
   if (velhas.length) motivos.push(`${plural(velhas.length, "máquina", "máquinas")} para reinstalar`);
-  if (r24 > 1.5 * n24 + 2) motivos.push(`${r24} problemas em 24 h; o normal é ${n1(n24)}`);
+  if (r24) motivos.push(`${plural(r24, "problema", "problemas")} em 24 h`);
   if (motivos.length) return { ...base, k: "at", porque: motivos.join(" · ") };
-  return { ...base, k: "ok", porque: r24 ? `${plural(r24, "problema", "problemas")} em 24 h, dentro do normal` : "nenhum problema em 24 h" };
+  return { ...base, k: "ok", porque: "nenhum problema em 24 h" };
 }
 /* versão: número em partes (5.2 > 5.1 > 5.0.9; v10.1 > v10; 6 > 5.9); com o mesmo número, a data da build
    "(25/11)" desempata; "pacote 25/11" (sem número) compara pela data. Sem como comparar: diferente = antiga. */
@@ -1184,22 +1195,22 @@ function acoesDe(s) {
     const g3 = agrupa(ev24.filter((e) => e.quando > t - 3 * H)), sel = g3.filter((g) => g.ev.length >= 2);
     for (const g of (sel.length ? sel : g3.slice(0, 1))) {
       const g24 = agrupa(ev24.filter((e) => e.titulo === g.t))[0];
-      out.push({ k: "ruim", h: g.t, fatos: `${plural(g24.ev.length, "vez", "vezes")} desde ${curto(g24.ev[0].quando)} · ${listaMaq(g24.maq)}`, fazer: fazerDe(s, g.t) });
+      out.push({ k: "ruim", h: g.t, fatos: `${plural(g24.ev.length, "vez", "vezes")} desde ${curto(g24.ev[0].quando)} · ${listaMaq(g24.maq)}`, fazer: fazerDe(s, g.t), det: ultimaDe(g24.ev) });
     }
-  } else if (st.r24 > 1.5 * st.n24 + 2) {
-    const g = agrupa(ev24)[0];
-    out.push({ k: "at", h: `${st.r24} problemas em 24 h; o normal é ${n1(st.n24)}`, fatos: `o mais comum: “${esc(g.t)}”, ${g.ev.length}×`, fazer: fazerDe(s, g.t) });
+  } else if (st.k === "at") {
+    const g = agrupa(ev24.filter((e) => !(e.tipo === "login" && /bloqueado/.test(e.titulo))))[0];
+    if (g) out.push({ k: "at", t: g.t, h: `${plural(st.r24, "problema", "problemas")} em 24 h`, fatos: `o mais comum: “${esc(g.t)}”, ${g.ev.length}×`, fazer: fazerDe(s, g.t), oque: g.t, det: ultimaDe(g.ev) });
   }
   const bloq = ev24.filter((e) => e.tipo === "login" && /bloqueado/.test(e.titulo));
   if (bloq.length) {
     const b = bloq[bloq.length - 1];
-    out.push({ k: "at", h: "Usuário bloqueado no SSW", fatos: `${hh(b.quando)} · ${quem(b.usuario, b.maquina)}`, fazer: FAZER_LOGIN.bloqueado });
+    out.push({ k: "at", h: "Usuário bloqueado no SSW", fatos: `${hh(b.quando)} · ${quem(b.usuario, b.maquina)}`, fazer: FAZER_LOGIN.bloqueado, det: ultimaDe(bloq) });
   }
   const reps = new Map();
   for (const e of ev24) if (REPETIDOS.has(e)) { const c = e.maquina + "|" + e.titulo; if (!reps.has(c)) reps.set(c, []); reps.get(c).push(e); }
   for (const l of reps.values()) { const u = l[l.length - 1];
-    const ja = out.find((a) => a.h === u.titulo);
-    if (ja) ja.fazer = FAZER_REPETE; else out.push({ k: "at", h: u.titulo, fatos: `${plural(l.length, "vez", "vezes")} em poucos minutos, a última ${curto(u.quando)} · ${quem(u.usuario, u.maquina)}`, fazer: FAZER_REPETE }); }
+    const ja = out.find((a) => a.h === u.titulo || a.t === u.titulo);
+    if (ja) ja.fazer = FAZER_REPETE; else out.push({ k: "at", h: u.titulo, fatos: `${plural(l.length, "vez", "vezes")} em poucos minutos, a última ${curto(u.quando)} · ${quem(u.usuario, u.maquina)}`, fazer: FAZER_REPETE, det: ultimaDe(l) }); }
   const velhas = maquinas(s).filter((m) => m.velha && m.ativa30);
   if (velhas.length) out.push({ k: "at", h: `${plural(velhas.length, "máquina abre", "máquinas abrem")} uma versão antiga`,
     fatos: `${velhas.map((m) => `${quem(m.usuario, m.maquina)} na ${esc(m.versao)}`).join(", ")} · a atual é ${esc(s.atual)}`, fazer: FAZER_VERSAO });
@@ -1207,21 +1218,18 @@ function acoesDe(s) {
 }
 
 /* ---------------------------------------------------------------- gráfico de barras */
-function barras(pts, max, { id = "", titulo = true, valores = true, semNormal = false } = {}) {
-  const P = PERIODOS[PER], n = pts.length, yy = (v) => (100 - 100 * v / max).toFixed(2);
+function barras(pts, max, { id = "", titulo = true, valores = true } = {}) {
+  const P = PERIODOS[PER];
   const cols = pts.map((p) => {
-    const h = (100 * p.n / max).toFixed(1), a = alto(p);
-    const t = titulo ? ` title="${esc(P.rot(p.a))} · ${plural(p.n, "problema", "problemas")} · normal ${n1(p.normal)}"` : "";
-    return `<span class="col"${t}>${a && valores ? `<em>${p.n}</em>` : ""}${p.n ? `<i class="${a ? "alto" : ""}" style="height:${h}%"></i>` : ""}</span>`;
+    const h = (100 * p.n / max).toFixed(1);
+    const t = titulo ? ` title="${esc(P.rot(p.a))} · ${plural(p.n, "problema", "problemas")}"` : "";
+    return `<span class="col"${t}>${p.n && valores ? `<em>${p.n}</em>` : ""}${p.n ? `<i style="height:${h}%"></i>` : ""}</span>`;
   }).join("");
-  const deg = semNormal ? "" : pts.map((p, i) => p.normal >= .25 ? `M${i},${yy(p.normal)}H${i + 1}` : "").join("");
-  const svg = deg ? `<svg viewBox="0 0 ${n} 100" preserveAspectRatio="none" aria-hidden="true"><path d="${deg}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/></svg>` : "";
   const meio = Math.round(max / 2);
   const grade = `<span class="grade" style="top:0"><span>${max}</span></span>${meio > 0 && meio < max ? `<span class="grade" style="top:${(100 - 100 * meio / max).toFixed(1)}%"><span>${meio}</span></span>` : ""}`;
-  return `<div class="barras"${id ? ` id="${id}"` : ' aria-hidden="true"'}>${grade}${cols}${svg}</div>`;
+  return `<div class="barras"${id ? ` id="${id}"` : ' aria-hidden="true"'}>${grade}${cols}</div>`;
 }
 const segPer = () => `<div class="seg" role="group" aria-label="Período dos gráficos">${Object.keys(PERIODOS).map((k) => `<button type="button" data-per="${k}" aria-pressed="${k === PER}">${PERIODOS[k].nome}</button>`).join("")}</div>`;
-const legenda = () => `<div class="legenda"><span><i class="lg-b"></i>dentro do esperado</span><span><i class="lg-b alto"></i>acima de 2× o normal</span><span><i class="lg-n"></i>o normal</span></div>`;
 
 /* ================================================================ USO DOS MONITORES
    Porte da aba "Uso" do Monitor ACO e do Monitor CRC (03/12/2026). Os números vêm das planilhas de uso
@@ -1861,7 +1869,7 @@ function telaUsuario(chave) {
     if (d !== dia) { dia = d; linhas += `<tr class="dia"><td colspan="5">${d}</td></tr>`; }
     const marca = problema(e) && !sozinho(e) ? G(e.tipo === "erro" ? "ruim" : "at") : `<i class="ponto"></i>`;
     linhas += `<tr><td class="mono nw">${hh(e.quando)}</td>
-      <td class="m-oc"><div class="oc">${marca}<div>${problema(e) ? `<span class="sr">${rotTipo(e)}</span>` : ""}${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${sozinho(e) ? `<span class="tag-usu tag-auto">resolvido sozinho em ${emQuanto(AUTO.get(e))}</span>` : ""}${vezes > 1 ? ` <span class="tx2">· ${vezes}×</span>` : ""}
+      <td class="m-oc"><div class="oc">${marca}<div>${problema(e) ? `<span class="sr">${rotTipo(e)}</span>` : ""}${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${sozinho(e) ? `<span class="tag-usu tag-auto">${AUTO.get(e) == null ? "passageiro do SSW" : "resolvido sozinho em " + emQuanto(AUTO.get(e))}</span>` : ""}${vezes > 1 ? ` <span class="tx2">· ${vezes}×</span>` : ""}
         ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}${ctrlRelato(idsRelato([e]))}</div></div></td>
       <td><a href="#${esc(e.sistema)}">${esc(nomeDe(e.sistema))}</a></td><td class="mono tx2">${esc(e.maquina)}</td><td class="mono">${esc(e.versao)}</td></tr>`;
   }
@@ -1895,9 +1903,7 @@ function chamados() {
 function telaChamados() {
   const todos = chamados(), abertos = todos.filter((e) => !feito(e)).length;
   const filtro = CH_TIPOS.find((x) => x[0] === CH_F) || CH_TIPOS[0], lista = todos.filter(filtro[2]);
-  const hero = `<section class="hero compacto" aria-labelledby="hch"><p class="rot">Enviados pelo botão Relatar problema</p>
-    <h1 class="manchete" id="hch"><span class="monumento">${abertos}</span><span class="tit">${abertos === 1 ? "chamado aberto" : "chamados abertos"}</span></h1>
-    <p class="hero-p" style="margin-top:12px">${todos.length ? `${plural(todos.length - abertos, "concluído", "concluídos")} nos últimos 30 dias. Ao concluir, o chamado sai dos logs e continua aqui.` : "Nenhum chamado nos últimos 30 dias."}</p></section>`;
+  const hero = `<section class="hero compacto" aria-labelledby="hch"><h1 class="manchete" id="hch"><span class="monumento">${abertos}</span><span class="tit">${abertos === 1 ? "chamado aberto" : "chamados abertos"}</span></h1></section>`;
   const item = (e) => {
     const texto = String(e.detalhe || e.titulo), corte = texto.lastIndexOf("\n— ");
     const fala = corte < 0 ? texto : texto.slice(0, corte), onde = corte < 0 ? "" : texto.slice(corte + 3);
@@ -1965,7 +1971,7 @@ async function clicaAvisos(acao) {
 
 /* ---------------------------------------------------------------- pop-up de erro novo (04/12/2026)
    dentro da própria página, sem permissão do navegador nem nada para ligar. Avisa o erro vermelho que chegou
-   depois de o hub aberto e o sistema que passou a "fora do normal"; fica até a pessoa fechar.
+   depois de o hub aberto e o sistema que passou a "resolver agora"; fica até a pessoa fechar.
    Falha de SSW/login sem rajada só avisa se a máquina não voltar em REPETE_JANELA */
 let VISTOS = null, RUINS = null, POPS = [], POP_N = 0;
 const ESPERA = new Map();   // falha de SSW/login aguardando a volta -> quando foi vista
@@ -1989,7 +1995,7 @@ function avisaNovos() {
       const n = nomeUsu(e.usuario, e.maquina);
       novos.push({ sis: e.sistema, tit: e.titulo, sub: `${n ? n + " · " : ""}${e.maquina} · ${curto(e.quando)}`, tag: chaveEv(e) });
     }
-    for (const s of ruins) if (!RUINS.has(s.id)) novos.push({ sis: s.id, tit: "Ficou fora do normal", sub: cap(situacao(s).porque), tag: "ruim|" + s.id + "|" + Math.floor(AGORA / H) });
+    for (const s of ruins) if (!RUINS.has(s.id)) novos.push({ sis: s.id, tit: "Passou para resolver agora", sub: cap(situacao(s).porque), tag: "ruim|" + s.id + "|" + Math.floor(AGORA / H) });
     for (const p of novos) POPS.unshift({ id: ++POP_N, sis: p.sis, tit: p.tit, sub: p.sub });
     // muitos de uma vez viram uma notificação só
     if (novos.length > 3) notifica(`${novos.length} avisos novos no hub`, novos.slice(0, 4).map((p) => `${nomeDe(p.sis)}: ${p.tit}`).join("\n"), "hub-varios-" + +AGORA, "");
@@ -2021,33 +2027,35 @@ function acaoCurta(s, a) {
     const v = maquinas(s).filter((m) => m.velha && m.ativa30).map((m) => m.maquina);
     return `Reinstalar ${juntaE(v)} com a versão ${s.atual}`;
   }
+  if (a.fazer === FAZER_GERAL && a.oque) return a.oque;   // sem conselho específico, o que ocorreu vale mais
   return a.fazer.replace(/\.$/, "");
 }
 
-/* cartão escuro: sistema fora do normal (o que fazer em destaque, o motivo logo abaixo) */
+/* cartão escuro: sistema para resolver agora (o que fazer em destaque, o motivo logo abaixo) */
 function cartaoDest(x, max) {
   const s = x.s, st = x.st, t = AGORA.getTime(), P = PERIODOS[PER];
   const ev24 = IDX[s.id].ev.filter((e) => pendente(e) && e.quando > t - D);
   const g = agrupa(ev24.filter((e) => e.quando > t - 3 * H))[0];
   const g24 = agrupa(ev24.filter((e) => e.titulo === g.t))[0];
-  return `<a class="cd escuro" href="#${s.id}" aria-label="${esc(s.nome)}: fora do normal. O que fazer: ${esc(fazerDe(s, g.t))}">
-    <div class="cd-cab"><h3>${esc(s.nome)}</h3><span class="chip">${G("ruim")}Fora do normal</span></div>
-    <div class="cd-num"><b>${st.r3}</b><span>problemas nas últimas 3 h<br>o normal é ${n1(st.n3)}</span></div>
+  return `<a class="cd escuro" href="#${s.id}" aria-label="${esc(s.nome)}: resolver agora. O que fazer: ${esc(fazerDe(s, g.t))}">
+    <div class="cd-cab"><h3>${esc(s.nome)}</h3><span class="chip">${G("ruim")}Resolver agora</span></div>
+    <div class="cd-num"><b>${st.r3}</b><span>problemas nas<br>últimas 3 h</span></div>
     <div class="graf">${barras(x.pts, max)}<div class="eixo"><span>${esc(P.rot(x.pts[0].a))}</span><span>agora</span></div></div>
     <div class="fazer"><span class="rot">O que fazer</span><p>${esc(fazerDe(s, g.t))}</p>
-      <span class="cd-por">${esc(g.t)} · ${g24.ev.length}× desde ${curto(g24.ev[0].quando)} · ${listaMaq(g24.maq)}</span></div>
+      <span class="cd-por">${esc(g.t)} · ${g24.ev.length}× desde ${curto(g24.ev[0].quando)} · ${listaMaq(g24.maq)}</span>
+      <span class="cd-por cm-det">${esc(ultimaDe(g24.ev))}</span></div>
     <span class="abrir">Abrir ${esc(s.nome)} ${lu("dir", 16)}</span>
   </a>`;
 }
-/* cartão claro: atenção (a ação primeiro) ou normal */
+/* cartão claro: atenção (a ação primeiro) ou sem problemas */
 function cartaoMini(x) {
-  const s = x.s, st = x.st, max = Math.max(3, ...x.pts.map((p) => Math.max(p.n, p.normal)));
+  const s = x.s, st = x.st, max = Math.max(3, ...x.pts.map((p) => p.n));
   const corpo = st.k === "at"
-    ? acoesDe(s).map((a) => `<p class="cm-acao"><span class="seta-txt">${lu("dir", 18)}</span>${esc(acaoCurta(s, a))}</p><p class="cm-por">${esc(a.h)} · ${a.fatos}</p>`).join("")
+    ? acoesDe(s).map((a) => `<p class="cm-acao"><span class="seta-txt">${lu("dir", 18)}</span>${esc(acaoCurta(s, a))}</p><p class="cm-por">${esc(a.h)} · ${a.fatos}</p>${a.det ? `<p class="cm-por cm-det">${esc(a.det)}</p>` : ""}`).join("")
     : `<p class="cm-por">${esc(cap(st.porque))}</p>`;
   return `<a class="cm ${st.k}" href="#${s.id}" aria-label="${esc(s.nome)}: ${ROT[st.k]}. ${esc(st.porque)}.">
     <div class="cm-cab"><h3>${G(st.k, 12)}${esc(s.nome)}</h3><span class="rot">${esc(s.atual)}</span></div>
-    <div class="cm-corpo"><div>${corpo}</div>${barras(x.pts, max, { titulo: true, valores: false, semNormal: true })}</div>
+    <div class="cm-corpo"><div>${corpo}</div>${barras(x.pts, max, { titulo: true, valores: false })}</div>
   </a>`;
 }
 
@@ -2068,25 +2076,25 @@ function home() {
   const ats = sis.filter((x) => x.st.k === "at").sort((a, b) => b.st.r24 - a.st.r24);
   const oks = sis.filter((x) => x.st.k === "ok");
   const sems = sis.filter((x) => x.st.k === "sem"), ativos = LISTA.length - sems.length;
-  const max = Math.max(4, ...ruins.flatMap((x) => x.pts.map((p) => Math.max(p.n, p.normal))));
+  const max = Math.max(4, ...ruins.flatMap((x) => x.pts.map((p) => p.n)));
 
   const falta = sems.length ? ` ${plural(sems.length, "sistema ainda não envia", "sistemas ainda não enviam")} log.` : "";
   let p;
   if (ruins.length) p = `<b>${juntaE(ruins.map((x) => esc(x.s.nome)))}.</b> Comece ${ruins.length > 1 ? "pelos cartões pretos" : "pelo cartão preto"}: ${ruins.length > 1 ? "cada um diz" : "ele diz"} o que fazer.${falta}`;
-  else if (ats.length) p = `Nenhum erro acima do normal. ${plural(ats.length, "sistema pede", "sistemas pedem")} atenção: a ação está em cada cartão.${falta}`;
+  else if (ats.length) p = `Nada para resolver agora. ${plural(ats.length, "sistema pede", "sistemas pedem")} atenção: a ação está em cada cartão.${falta}`;
   else if (!ativos) p = `Nenhum dos ${SISTEMAS.length} sistemas enviou evento nos últimos 30 dias, então o hub não sabe como estão. Cada um aparece aqui quando as máquinas receberem a versão com o vp_log.`;
-  else if (sems.length) p = `${plural(ativos, "sistema que envia log está", "sistemas que enviam log estão")} na versão atual e sem erro acima do normal nas últimas 3 horas.${falta}`;
-  else p = `Todos os ${SISTEMAS.length} sistemas estão na versão atual e sem erro acima do normal nas últimas 3 horas.`;
+  else if (sems.length) p = `${plural(ativos, "sistema que envia log está", "sistemas que enviam log estão")} na versão atual e sem problema nas últimas 24 horas.${falta}`;
+  else p = `Todos os ${SISTEMAS.length} sistemas estão na versão atual e sem problema nas últimas 24 horas.`;
 
   const manchete = ativos
-    ? `<span class="monumento">${ruins.length}</span><span class="tit">${ruins.length === 1 ? "sistema" : "sistemas"} fora do normal</span>`
+    ? `<span class="monumento">${ruins.length}</span><span class="tit">${ruins.length === 1 ? "sistema" : "sistemas"} para resolver</span>`
     : `<span class="monumento">0</span><span class="tit">de ${LISTA.length} ${LISTA.length === 1 ? "sistema envia" : "sistemas enviam"} log</span>`;
   const hero = `<section class="hero compacto" aria-labelledby="hresp"><div class="hero-grid">
       <div>${AREA ? `<p class="rot">${esc(AREA)}</p>` : ""}
         <h1 class="manchete" id="hresp">${manchete}</h1></div>
       <div class="placar">
         ${cartoesArea()}
-        <p class="contagem"><span class="ruim"><i></i>${ruins.length} fora do normal</span><span class="at"><i></i>${ats.length} atenção</span><span class="ok"><i></i>${oks.length} ${oks.length === 1 ? "normal" : "normais"}</span>${sems.length ? `<span class="sem"><i></i>${sems.length} sem sinal</span>` : ""}</p></div>
+        <p class="contagem"><span class="ruim"><i></i>${ruins.length} para resolver</span><span class="at"><i></i>${ats.length} atenção</span><span class="ok"><i></i>${oks.length} sem problemas</span>${sems.length ? `<span class="sem"><i></i>${sems.length} sem sinal</span>` : ""}</p></div>
     </div></section>`;
 
   // registro: problemas das 24 h, somando as repetições do mesmo problema na mesma máquina
@@ -2101,10 +2109,10 @@ function home() {
   const grupo = (id, k, titulo, lista, html) => lista.length ? `<section class="grupo" aria-labelledby="${id}">
       <h2 id="${id}">${G(k, 12)}${titulo}<span class="rot">${plural(lista.length, "sistema", "sistemas")}</span></h2>${html}</section>` : "";
 
-  const corpo = `${ativos ? `<div class="ferramentas"><span class="rot">Problemas por ${P.unid} ${P.janela}</span>${legenda()}${segPer()}</div>` : ""}
+  const corpo = `${ativos ? `<div class="ferramentas"><span class="rot">Problemas por ${P.unid} ${P.janela}</span>${segPer()}</div>` : ""}
     ${grupo("gr", "ruim", "Resolver agora", ruins, `<div class="grade-dest">${ruins.map((x) => cartaoDest(x, max)).join("")}</div>`)}
     ${grupo("ga", "at", "Pedem atenção", ats, `<div class="grade-mini">${ats.map(cartaoMini).join("")}</div>`)}
-    ${grupo("go", "ok", oks.length === LISTA.length ? "Todos os sistemas" : "Funcionando", oks, `<div class="grade-mini">${oks.map(cartaoMini).join("")}</div>`)}
+    ${grupo("go", "ok", oks.length === LISTA.length ? "Todos os sistemas" : "Sem problemas", oks, `<div class="grade-mini">${oks.map(cartaoMini).join("")}</div>`)}
     ${grupo("gs", "sem", "Sem sinal", sems, `<div class="grade-mini">${sems.map(cartaoSem).join("")}</div>`)}
     <section class="grupo"><details class="ultimos">
       <summary><h2>${AREA ? `Últimos problemas de ${esc(AREA)}` : "Últimos problemas de todos os sistemas"}</h2><span class="rot nw">${reg.length ? `${plural(reg.length, "ocorrência", "ocorrências")} · 24 h` : "24 h"}<span class="seta"></span></span></summary>
@@ -2125,7 +2133,7 @@ function home() {
 }
 
 function detalhe(s) {
-  const st = situacao(s), P = PERIODOS[PER], pts = serie(s.id, PER), max = Math.max(4, ...pts.map((p) => Math.max(p.n, p.normal)));
+  const st = situacao(s), P = PERIODOS[PER], pts = serie(s.id, PER), max = Math.max(4, ...pts.map((p) => p.n));
   if (st.k === "sem") return { escuro: false, corpo: "", voltar: true, hero: `<section class="hero" aria-labelledby="hdet">
     <div><span class="chip">${G("sem")}${ROT.sem}</span><span class="rot" style="margin-left:12px">${esc(s.area)}</span>
       <h1 class="det-nome" id="hdet">${esc(s.nome)}</h1>
@@ -2144,21 +2152,20 @@ function detalhe(s) {
     <div class="det-topo">
       <div><span class="chip">${G(st.k)}${ROT[st.k]}</span><span class="rot" style="margin-left:12px">${esc(s.area)} · versão atual ${esc(s.atual)} · ${plural(maqs.length, "máquina", "máquinas")}</span>
         <h1 class="det-nome" id="hdet">${esc(s.nome)}</h1></div>
-      <div class="det-met"><b>${st.r3}</b><span>problemas nas últimas 3 h · o normal é ${n1(st.n3)}</span></div>
+      <div class="det-met"><b>${st.r3}</b><span>problemas nas últimas 3 h</span></div>
     </div>
     ${acs.length ? `<section class="passos" aria-labelledby="tac"><div class="passos-cab"><h2 id="tac">O que fazer agora</h2><span class="rot">Ordem de resolução</span></div>
-      <ol>${acs.map((a, i) => `<li class="${a.k}"><span class="rot">${G(a.k)} Passo ${i + 1}</span><p class="p-f">${esc(a.fazer)}</p><p class="p-o">${esc(a.h)} · ${a.fatos}</p></li>`).join("")}</ol></section>` : ""}
+      <ol>${acs.map((a, i) => `<li class="${a.k}"><span class="rot">${G(a.k)} Passo ${i + 1}</span><p class="p-f">${esc(a.fazer)}</p><p class="p-o">${esc(a.h)} · ${a.fatos}</p>${a.det ? `<p class="p-o p-det">${esc(a.det)}</p>` : ""}</li>`).join("")}</ol></section>` : ""}
   </section>`;
 
   const corpo = `<section class="bloco cartao claro-campo" aria-labelledby="tg">
       <div class="bloco-cab" style="margin-bottom:28px"><div><h2 id="tg">Problemas por ${P.unid} ${P.janela}</h2>
-        <p class="rot pico">${pico.n ? `Pico: ${esc(P.rot(pico.a))} · ${plural(pico.n, "problema", "problemas")}${alto(pico) ? " · acima de 2× o normal" : ""}` : "Nenhum problema no período"}</p></div>
+        <p class="rot pico">${pico.n ? `Pico: ${esc(P.rot(pico.a))} · ${plural(pico.n, "problema", "problemas")}` : "Nenhum problema no período"}</p></div>
         <div class="cab-dir">${segPer()}</div></div>
-      ${legenda()}
       <div class="graf" style="margin-top:28px">${barras(pts, max, { id: "gg", titulo: false })}<div class="eixo">${ticks.map((x) => `<span>${esc(x)}</span>`).join("")}</div></div>
       <details class="tab-hora"><summary>Tabela por ${P.unid === "hora" ? "hora" : "período"}</summary>
-        <table><thead><tr><th>Período</th><th class="num">Problemas</th><th class="num">Normal</th></tr></thead><tbody>
-        ${pts.map((p) => `<tr><td class="mono">${esc(P.rot(p.a))}</td><td class="num">${p.n}</td><td class="num">${n1(p.normal)}</td></tr>`).join("")}</tbody></table>
+        <table><thead><tr><th>Período</th><th class="num">Problemas</th></tr></thead><tbody>
+        ${pts.map((p) => `<tr><td class="mono">${esc(P.rot(p.a))}</td><td class="num">${p.n}</td></tr>`).join("")}</tbody></table>
       </details>
     </section>
     <section class="bloco" aria-labelledby="te">
@@ -2215,7 +2222,7 @@ function ligaDica() {
     const r = gg.getBoundingClientRect(), x = ev.clientX - r.left;
     if (x < 0 || x > r.width) { dica.style.opacity = 0; return; }
     const i = Math.min(pts.length - 1, Math.floor(x / r.width * pts.length)), p = pts[i];
-    dica.textContent = `${P.rot(p.a)} · ${plural(p.n, "problema", "problemas")} · normal ${n1(p.normal)}`;
+    dica.textContent = `${P.rot(p.a)} · ${plural(p.n, "problema", "problemas")}`;
     const w = dica.offsetWidth, cx = r.left + (i + .5) * r.width / pts.length;
     dica.style.left = (Math.min(Math.max(cx, w / 2 + 8), document.documentElement.clientWidth - w / 2 - 8) + window.scrollX) + "px";
     dica.style.top = (r.top + window.scrollY) + "px";
@@ -2241,7 +2248,7 @@ function telaConfig() {
     </form></section>`;
 }
 /* ícone e título da aba (02/12/2026): a moldura do ícone tem a cor do pior sistema (de todas as áreas,
-   não só da filtrada) e o título começa com quantos estão fora do normal, para ver de outra aba.
+   não só da filtrada) e o título começa com quantos estão para resolver agora, para ver de outra aba.
    O azul da aba é mais claro que o do painel: o #003E83 some no fundo preto aos 16 px. */
 const COR_ABA = { ruim: "#C8102E", at: "#EE8600", ok: "#2F6FBF", sem: "#8A8A86" };
 let ABA_K = "";
@@ -2301,7 +2308,7 @@ function desenha() {
     topo.classList.remove("escuro"); topo.style.background = ""; heroC.innerHTML = USOV.hero(); tela.innerHTML = USOV.corpo(); USOV.liga();
   }
   const v = emUso ? { escuro: false, hero: heroC.innerHTML, corpo: null } : emCham ? telaChamados() : logsDela ? telaUsuario(pessoa) : s ? detalhe(s) : home();
-  // no detalhe de um sistema fora do normal, a faixa do topo inteira fica escura
+  // no detalhe de um sistema para resolver agora, a faixa do topo inteira fica escura
   topo.classList.toggle("escuro", !!v.escuro);
   topo.style.background = v.escuro ? "var(--escuro)" : "";
   if (!emUso) { heroC.innerHTML = v.hero; tela.innerHTML = (logsDela ? USOV.dela(pessoa) : "") + v.corpo; }
