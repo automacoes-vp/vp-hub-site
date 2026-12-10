@@ -224,6 +224,8 @@ th:last-child,td:last-child{padding-right:0}
 .concl-evid{flex-basis:100%;margin-top:2px;padding:10px 12px;border-left:3px solid var(--borda2);background:rgba(127,127,127,.06);border-radius:0 8px 8px 0}
 .concl-evid p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px;line-height:1.45}
 .concl-evid .anexos{margin-top:8px}
+.concl-evid.sem p{margin:0;color:var(--tinta2);font-size:13px}
+.concl-evid.sem .anexos{margin:0 0 6px}
 /* janela de concluir/excluir (10/12/2026): evidência obrigatória, anexos opcionais */
 .dlg-conc{border:0;border-radius:16px;padding:0;width:min(560px,calc(100% - 32px));max-height:calc(100% - 32px);color:#111;background:#fff;
   box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:var(--f)}
@@ -1004,8 +1006,8 @@ function ctrlRelato(ids) {
   const abertos = ids.filter((i) => !CONCL[i]);
   if (!abertos.length) {
     const c = CONCL[ids[ids.length - 1]], q = new Date(c.quando), exc = c.acao === "excluir";
-    const evid = c.evidencia ? `<div class="concl-evid"><span class="rot">Evidência</span><p>${esc(c.evidencia)}</p>${listaAnexos(c)}</div>`
-      : (c.anexos && c.anexos.length ? `<div class="concl-evid">${listaAnexos(c)}</div>` : "");
+    const evid = c.evidencia ? `<div class="concl-evid"><span class="rot">Resposta</span><p>${esc(c.evidencia)}</p>${listaAnexos(c)}</div>`
+      : `<div class="concl-evid sem">${c.anexos && c.anexos.length ? listaAnexos(c) : ""}<p>Sem resposta registrada: foi ${exc ? "excluído" : "concluído"} antes da resposta ser obrigatória. Para registrar, clique em Reabrir e ${exc ? "exclua" : "conclua"} de novo.</p></div>`;
     return `<div class="concl feito${exc ? " excl" : ""}">${lu(exc ? "x" : "ok", 16)}<span>${exc ? "Excluído" : "Concluído"} por <b>${esc(c.por)}</b>${isNaN(q) ? "" : " · " + curto(q)}</span><button type="button" class="uso-link" data-reabrir="${esc(ids.join(","))}">Reabrir</button><span class="concl-msg" role="status"></span>${evid}</div>`;
   }
   if (!CONCLUINTES.length) return `<div class="concl tx2">Para concluir, falta atualizar o Apps Script do hub.</div>`;
