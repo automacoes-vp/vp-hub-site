@@ -1379,8 +1379,10 @@ function usoKpis(rows,prev,jan){
   const box=$('#usoKpis'); box.textContent='';
   const soma=(rs,k)=>rs.reduce((a,r)=>a+(r[k]||0),0);
   const ativos=rows.filter(usoAtivo);
-  const pDiaAnt=prev?new Set(prev.filter(usoAtivo).map(r=>r.chave+'|'+r.data)).size:0;
-  const pDia=new Set(ativos.map(r=>r.chave+'|'+r.data)), pess=new Set(ativos.map(r=>r.chave));
+  // "Dias de uso" = dias do CALENDÁRIO em que alguém usou (10/12/2026, pedido do usuário: literal, não pessoa × dia)
+  const pDiaAnt=prev?new Set(prev.filter(usoAtivo).map(r=>r.data)).size:0;
+  const pDia=new Set(ativos.map(r=>r.data)), pess=new Set(ativos.map(r=>r.chave));
+  const nd=usoDifDias(jan.ini,jan.fim)+1;
   const min=soma(rows,'minutos'), ext=usoSomaExtr(rows);
   // variação: a PÍLULA leva só o número ("▲ 13%"); a base da comparação vem ao lado, em cinza. Com pouco
   // histórico a conta explode ("▲ 8.367%"): de 10 vezes para cima, "▲ 84×" lê melhor.
@@ -1394,13 +1396,12 @@ function usoKpis(rows,prev,jan){
   const T=[{hero:true,l:'Minutos ativos',num:min,fmt:usoFmtMin,d:delta(min,prev?soma(prev,'minutos'):0),spark:serie.map(s=>s.v),
     s:'tempo com o Monitor à vista e alguém mexendo nele'}];
   if(USO_F.pessoa){
-    const nd=usoDifDias(jan.ini,jan.fim)+1;
     T.push({l:'Dias de uso',num:pDia.size,fmt:usoN,s:`de ${usoN(nd)} dias no período`,d:delta(pDia.size,pDiaAnt)});
     T.push({l:'Média por dia de uso',num:pDia.size?min/pDia.size:null,fmt:usoFmtMin,s:'nos dias em que usou'});
   }else{
     T.push({l:'Colaboradores ativos',num:pess.size,fmt:usoN,s:`de ${usoN(new Set(USO.linhas.map(r=>r.chave)).size)} com registro`,
       spark:serie.map(s=>s.p.size)});
-    T.push({l:'Dias de uso',num:pDia.size,fmt:usoN,s:pDia.size?`média de ${usoFmtMin(min/pDia.size)} por dia`:'pessoa × dia',d:delta(pDia.size,pDiaAnt)});
+    T.push({l:'Dias de uso',num:pDia.size,fmt:usoN,s:`de ${usoN(nd)} dias no período`,d:delta(pDia.size,pDiaAnt)});
   }
   T.push({l:USO_F.sis==='SIS-031'?'Extrações':'Consultas ao SSW',num:ext,fmt:usoN,s:usoExtrTexto(rows),d:delta(ext,prev?usoSomaExtr(prev):0),spark:serie.map(s=>s.extr)});
   T.push({l:'E-mails abertos',num:soma(rows,'emails'),fmt:usoN,d:delta(soma(rows,'emails'),prev?soma(prev,'emails'):0),spark:serie.map(s=>s.emails)});
