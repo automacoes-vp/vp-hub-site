@@ -1,5 +1,6 @@
 // GET /api/eventos: lê o App da Web com a chave que fica SÓ no Vercel (HUB_CHAVE) e devolve os eventos.
-// POST /api/eventos: marca um relato como concluído (ou reabre); só aceita pedido vindo do próprio hub.
+// POST /api/eventos: conclui, exclui ou reabre um chamado (concluir e excluir com evidência) e sobe o anexo da
+// evidência; só aceita pedido vindo do próprio hub.
 // A chave nunca vai ao navegador nem a registro: nada aqui escreve a URL com a chave.
 //
 // ATENÇÃO: não há senha aqui. Quem barra os outros é o login do Vercel (Settings > Deployment Protection >
@@ -7,7 +8,10 @@
 
 // App da Web do projeto "VP · Hub de logs". Não é segredo: sem a chave ele só responde "chave inválida".
 const URL_PADRAO = "https://script.google.com/macros/s/AKfycbzotau2iRKWXUFKsYfTbqjqdOxKVBz68Sbcvyt4VSUbFB8EoigPR5wb-7S8keEeAItC/exec";
-const DIAS = "30", PRAZO_MS = 25000, CORPO_MAX = 4000;
+const DIAS = "30", PRAZO_MS = 25000, CORPO_MAX = 12000;
+// anexo da evidência: um arquivo por pedido, até 3 MB (em base64 ~4 MB; a Vercel aceita até 4,5 MB por pedido)
+const ANEXO_CORPO_MAX = 4300000;
+const ID_OK = /^[A-Za-z0-9_-]{2,64}$/;
 
 function responde(status, corpo) {
   // em fluxo: 30 dias de eventos podem passar do limite de tamanho de uma resposta inteira
@@ -27,10 +31,17 @@ function doProprioHub(request) {
 async function pedidoDeGravar(request) {
   try {
     const texto = await request.text();
+    if (texto.length > ANEXO_CORPO_MAX) return null;
+    const p = JSON.parse(texto);
+    if (p.acao === "anexo_conclusao") {
+      if (!ID_OK.test(String(p.acao_id)) || !ID_OK.test(String(p.anexo_id)) || typeof p.dados !== "string") return null;
+      return { acao: p.acao, acao_id: String(p.acao_id), anexo_id: String(p.anexo_id), nome: String(p.nome || "anexo").slice(0, 150), dados: p.dados };
+    }
     if (texto.length > CORPO_MAX) return null;
-    const { acao, ids, por } = JSON.parse(texto);
-    if ((acao !== "concluir" && acao !== "reabrir") || !Array.isArray(ids) || !ids.length) return null;
-    return { acao, ids: ids.map(String), por: String(por || "") };
+    const { acao, ids, por } = p;
+    if (!["concluir", "excluir", "reabrir"].includes(acao) || !Array.isArray(ids) || !ids.length) return null;
+    if (acao === "reabrir") return { acao, ids: ids.map(String), por: String(por || "") };
+    return { acao, ids: ids.map(String), por: String(por || ""), evidencia: String(p.evidencia || ""), acao_id: String(p.acao_id || "") };
   } catch { return null; }
 }
 
@@ -54,7 +65,9 @@ async function le(request) {
     if (!r.ok) return responde(502, { erro: "o App da Web respondeu " + r.status });
     const j = await r.json();
     if (j.erro) {
-      return responde(502, { erro: j.erro === "chave inválida" ? "a HUB_CHAVE do Vercel não é a chave atual do Apps Script" : "o App da Web devolveu um erro" });
+      // gravando, o motivo do Apps Script ("a evidência é obrigatória…") vai à tela; ele nunca traz a chave
+      return responde(502, { erro: j.erro === "chave inválida" ? "a HUB_CHAVE do Vercel não é a chave atual do Apps Script"
+        : grava ? String(j.erro).slice(0, 200) : "o App da Web devolveu um erro" });
     }
     if (grava) return j.ok ? responde(200, { ok: true, conclusoes: j.conclusoes || {} }) : responde(502, { erro: "o App da Web não gravou" });
     return responde(200, { geradoEm: j.geradoEm, eventos: j.eventos || [], uso: j.uso || null, usoErro: j.usoErro || "",

@@ -91,10 +91,21 @@ test("api: grava a conclusão com a chave no corpo, sem devolvê-la", async () =
   modo = "grava"; recebido = null;
   const r = await api.fetch(grava({ acao: "concluir", ids: ["id1"], por: "pessoa.teste", chave: "outra" })), corpo = await r.text();
   assert.equal(r.status, 200);
-  assert.deepEqual(recebido, { chave: CHAVE, acao: "concluir", ids: ["id1"], por: "pessoa.teste" });
+  assert.deepEqual(recebido, { chave: CHAVE, acao: "concluir", ids: ["id1"], por: "pessoa.teste", evidencia: "", acao_id: "" });
   assert.deepEqual(visto, {});
   assert.equal(JSON.parse(corpo).conclusoes.id1.por, "pessoa.teste");
   assert.ok(!corpo.includes(CHAVE));
+});
+
+test("api: excluir leva a evidência; anexo da evidência passa com a chave", async () => {
+  ambiente({ HUB_CHAVE: CHAVE, HUB_URL: URL_FALSA });
+  modo = "grava"; recebido = null;
+  let r = await api.fetch(grava({ acao: "excluir", ids: ["id1"], por: "p", evidencia: "duplicado do id0", acao_id: "cx1", extra: "x" }));
+  assert.equal(r.status, 200);
+  assert.deepEqual(recebido, { chave: CHAVE, acao: "excluir", ids: ["id1"], por: "p", evidencia: "duplicado do id0", acao_id: "cx1" });
+  r = await api.fetch(grava({ acao: "anexo_conclusao", acao_id: "cx1", anexo_id: "ax1", nome: "print.png", dados: "A".repeat(3000000) }));
+  assert.equal(r.status, 200);
+  assert.equal(recebido.acao, "anexo_conclusao"); assert.equal(recebido.chave, CHAVE); assert.equal(recebido.dados.length, 3000000);
 });
 
 test("api: não grava pedido de outro site nem pedido torto", async () => {
@@ -108,7 +119,9 @@ test("api: não grava pedido de outro site nem pedido torto", async () => {
     [pedido("POST"), 403],
     [grava({ acao: "apagar", ids: ["id1"] }), 400],
     [grava({ acao: "concluir", ids: [] }), 400],
-    [grava({ ...bom, lixo: "a".repeat(5000) }), 400],
+    [grava({ ...bom, lixo: "a".repeat(13000) }), 400],
+    [grava({ acao: "anexo_conclusao", acao_id: "cx1", anexo_id: "a b", dados: "AA" }), 400],
+    [grava({ acao: "anexo_conclusao", acao_id: "cx1", anexo_id: "ax1", dados: "A".repeat(4400000) }), 400],
   ]) assert.equal((await api.fetch(p)).status, status);
   assert.equal(visto, null);
 });
