@@ -437,14 +437,17 @@ table.mov td.oq{min-width:220px;overflow-wrap:anywhere}
 .uso-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .uso-top h2{font-size:21px;font-weight:700;color:#111;letter-spacing:.1px;line-height:1.2}
 .uso-sub{font-size:12.5px;color:var(--viz-muted);margin-top:3px}
-.uso-filtros{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.uso-filtros{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.uso-campo{display:flex;flex-direction:column;gap:6px;min-width:0}
+.uso-rot{font:600 11px var(--f);letter-spacing:.08em;text-transform:uppercase;color:var(--viz-muted)}
+.uso-limpar{align-self:flex-end;min-height:40px}
 .uso-seg{display:inline-flex;background:#fff;border:1px solid var(--borda);border-radius:10px;padding:3px;gap:2px;box-shadow:0 1px 2px rgba(0,62,131,.05)}
 .uso-seg button{border:0;background:transparent;color:var(--viz-ink2);font:600 12.5px var(--f);
   padding:0 14px;min-height:32px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
 .uso-seg button:hover{background:#eef3fa;color:var(--viz-ink)}
 .uso-seg button.on{background:#111;color:#fff}
-.uso-filtros label{font-size:12.5px;font-weight:600;color:var(--viz-ink2);display:inline-flex;align-items:center;gap:8px}
-.uso-filtros select{min-width:260px;height:36px;border:1px solid var(--borda);border-radius:9px;padding:0 10px;
+.uso-filtros select{min-width:260px;max-width:100%;height:40px;border:1px solid var(--borda);border-radius:10px;padding:0 10px;
+  box-shadow:0 1px 2px rgba(0,62,131,.05);
   background:#fff;color:var(--viz-ink);font:500 13px var(--f);cursor:pointer}
 .uso-view :focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .uso-link{border:0;background:transparent;color:var(--link);font:600 12.5px var(--f);
@@ -581,7 +584,7 @@ table.mov td.oq{min-width:220px;overflow-wrap:anywhere}
 @media (max-width:1180px){.uso-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.uso-kpi.hero{grid-column:1/-1}
   .uso-grid{grid-template-columns:1fr}}
 @media (max-width:640px){.uso-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .uso-filtros select{min-width:0;width:100%}.uso-filtros label{width:100%}.uso-kpi.hero .v{font-size:40px}}
+  .uso-filtros select{min-width:0;width:100%}.uso-campo.pessoa{width:100%}.uso-kpi.hero .v{font-size:40px}}
 @media (prefers-reduced-motion:reduce){.uso-view *{transition:none!important}}
 .uso-hero{padding:40px 0 28px}
 .uso-hero .det-nome{margin-top:10px}
@@ -1342,11 +1345,20 @@ function usoSelectPessoas(todas){
   const sel=$('#usoPessoa'); if(!sel)return; const m={};
   todas.forEach(r=>{ m[r.chave]=r.nome; });
   if(USO_F.pessoa&&!m[USO_F.pessoa])m[USO_F.pessoa]=USO_F.pessoa;   // sem registro no monitor filtrado: segue escolhida
+  const jan=usoJanela(), dias={};
+  todas.forEach(r=>{ if(r.data>=jan.ini&&r.data<=jan.fim)(dias[r.chave]=dias[r.chave]||new Set()).add(r.data); });
+  const nd=k=>dias[k]?dias[k].size:0;
   const chaves=Object.keys(m).sort((a,b)=>m[a].localeCompare(m[b],'pt-BR'));
-  const assin=chaves.join('|');
+  const com=chaves.filter(k=>nd(k)), sem=chaves.filter(k=>!nd(k));
+  const assin=chaves.map(k=>k+':'+nd(k)).join('|');
   if(sel.dataset.assin!==assin){
-    sel.textContent=''; const o0=document.createElement('option'); o0.value=''; o0.textContent='Todos os colaboradores'; sel.appendChild(o0);
-    chaves.forEach(k=>{ const o=document.createElement('option'); o.value=k; o.textContent=m[k]; sel.appendChild(o); });
+    sel.textContent=''; const o0=document.createElement('option'); o0.value='';
+    o0.textContent=`Todos (${com.length} ${com.length===1?'usou':'usaram'} no período)`; sel.appendChild(o0);
+    const op=(pai,k)=>{ const o=document.createElement('option'); o.value=k;
+      o.textContent=m[k]+(nd(k)?` · ${nd(k)} ${nd(k)===1?'dia':'dias'}`:''); pai.appendChild(o); };
+    if(com.length&&sem.length){ const g=document.createElement('optgroup'); g.label='Usaram no período'; com.forEach(k=>op(g,k)); sel.appendChild(g); }
+    else com.forEach(k=>op(sel,k));
+    if(sem.length){ const g=document.createElement('optgroup'); g.label='Sem uso no período'; sem.forEach(k=>op(g,k)); sel.appendChild(g); }
     sel.dataset.assin=assin;
   }
   if(USO_F.pessoa&&!m[USO_F.pessoa])USO_F.pessoa='';
@@ -1735,10 +1747,18 @@ function usoCalendario(el,rows,jan){
     nt.textContent=`O calendário mostra de segunda a sexta. Também usou em ${fds} ${fds===1?'dia':'dias'} de fim de semana — ${fds===1?'está':'estão'} na tabela "Dias de uso", abaixo.`;
     el.appendChild(nt); }
 }
-function segmentos(){
+const USO_PADRAO_DIAS=30;
+function segmentos(comPessoa){
   const bt=(attr,v,rot,on)=>`<button type="button" ${attr}="${v}" aria-pressed="${on}" class="${on?'on':''}">${rot}</button>`;
-  return `<div class="uso-seg" role="group" aria-label="Período">${[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([v,r])=>bt('data-udias',v,r,v===USO_F.dias)).join('')}</div>
-      <div class="uso-seg" role="group" aria-label="Monitor">${[['','Os dois'],['SIS-031','Monitor ACO'],['SIS-015','Monitor CRC']].map(([v,r])=>bt('data-usis',v,r,v===USO_F.sis)).join('')}</div>`;
+  const campo=(id,rot,html,cl='')=>`<div class="uso-campo ${cl}"><span class="uso-rot" id="${id}">${rot}</span>${html}</div>`;
+  // os sistemas saem dos dados: quem passar a registrar uso aparece sozinho
+  const sis=[...new Set(todasLinhas().map(r=>r.sistema))].sort((a,b)=>nomeDe(a).localeCompare(nomeDe(b),'pt-BR'));
+  if(USO_F.sis&&!sis.includes(USO_F.sis))sis.push(USO_F.sis);
+  const mexeu=USO_F.dias!==USO_PADRAO_DIAS||USO_F.sis||(comPessoa&&USO_F.pessoa);
+  return campo('rotPer','Período',`<div class="uso-seg" role="group" aria-labelledby="rotPer">${[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Tudo']].map(([v,r])=>bt('data-udias',v,r,v===USO_F.dias)).join('')}</div>`)
+    +(sis.length>1?campo('rotSis','Sistema',`<div class="uso-seg" role="group" aria-labelledby="rotSis">${[['','Todos'],...sis.map(s=>[s,esc(nomeDe(s))])].map(([v,r])=>bt('data-usis',v,r,v===USO_F.sis)).join('')}</div>`):'')
+    +(comPessoa?campo('rotPes','<label for="usoPessoa">Colaborador</label>',`<select id="usoPessoa"><option value="">Todos</option></select>`,'pessoa'):'')
+    +(mexeu?`<button type="button" class="uso-link uso-limpar" data-ulimpa>✕ Limpar filtros</button>`:'');
 }
 // o painel de uso de UMA pessoa, dentro da tela dela (pedido do usuário, 03/12/2026)
 function dela(chave){
@@ -1746,7 +1766,7 @@ function dela(chave){
   if(!todasLinhas().some(r=>r.chave===chave))
     return `<p class="vazio" style="margin-bottom:24px">Sem registro de uso desta pessoa: só o Monitor ACO e o Monitor CRC registram uso.</p>`;
   return `<section class="u-uso uso-view" aria-labelledby="uUsoT">
-    <div class="u-cab"><div><h2 id="uUsoT">Uso</h2><div class="uso-sub" id="usoSub"></div></div><div class="uso-filtros">${segmentos()}</div></div>
+    <div class="u-cab"><div><h2 id="uUsoT">Uso</h2><div class="uso-sub" id="usoSub"></div></div><div class="uso-filtros">${segmentos(false)}</div></div>
     ${corpo()}</section>`;
 }
 function hero(){
@@ -1756,11 +1776,7 @@ function hero(){
     <h1 class="det-nome" id="husoT">${p?esc(nome):(USO_F.sis?'Uso do '+esc(nomeDe(USO_F.sis)):'Uso dos monitores')}</h1>
     <div class="uso-sub" id="usoSub"></div>
     ${p&&!p.startsWith('?')?`<p class="uso-acoes-pessoa"><a href="#u/${encodeURIComponent(p)}">Ver as movimentações nos logs ${lu('dir',14)}</a></p>`:''}
-    ${USO_BRUTO?`<div class="uso-filtros">
-      ${segmentos()}
-      <label for="usoPessoa">Colaborador <select id="usoPessoa"><option value="">Todos os colaboradores</option></select></label>
-      ${p?`<a class="uso-link" href="#uso">✕ Voltar para todos</a>`:''}
-    </div>`:''}
+    ${USO_BRUTO?`<div class="uso-filtros">${segmentos(true)}</div>`:''}
   </section>`;
 }
 function corpo(){
@@ -1803,6 +1819,10 @@ function liga(){
   document.querySelectorAll('[data-udias]').forEach(b=>b.onclick=()=>{ USO_F.dias=Number(b.dataset.udias); desenha(); const n=$(`[data-udias="${USO_F.dias}"]`); if(n)n.focus({preventScroll:true}); });
   document.querySelectorAll('[data-usis]').forEach(b=>b.onclick=()=>{ USO_F.sis=b.dataset.usis; desenha(); const n=$(`[data-usis="${USO_F.sis}"]`); if(n)n.focus({preventScroll:true}); });
   const sel=$('#usoPessoa'); if(sel)sel.onchange=e=>{ location.hash=e.target.value?'#uso/'+encodeURIComponent(e.target.value):'#uso'; };
+  const lp=$('[data-ulimpa]');
+  if(lp)lp.onclick=()=>{ USO_F.dias=USO_PADRAO_DIAS; USO_F.sis='';
+    if(sel&&USO_F.pessoa)location.hash='#uso'; else desenha();
+    const n=$(`[data-udias="${USO_PADRAO_DIAS}"]`); if(n)n.focus({preventScroll:true}); };
   $('#usoDiasTabBtn').onclick=()=>{ const tb=$('#usoDiasTab'), b=$('#usoDiasTabBtn'), ab=tb.style.display==='none';
     tb.style.display=ab?'':'none'; $('#usoDias').style.display=ab?'none':''; b.textContent=ab?'Ver gráfico':'Ver tabela'; b.setAttribute('aria-expanded',ab?'true':'false');
     if(!ab){ USO_ANIMA=false; const jan=usoJanela(); usoDias(USO.linhas.filter(r=>r.data>=jan.ini&&r.data<=jan.fim&&(!USO_F.pessoa||r.chave===USO_F.pessoa)),jan); } };
