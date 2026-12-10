@@ -1394,12 +1394,12 @@ function barras(pts, max, { id = "", titulo = true, valores = true } = {}) {
 const segPer = () => `<div class="seg" role="group" aria-label="Período dos gráficos">${Object.keys(PERIODOS).map((k) => `<button type="button" data-per="${k}" aria-pressed="${k === PER}">${PERIODOS[k].nome}</button>`).join("")}</div>`;
 
 /* ================================================================ USO DOS MONITORES
-   Porte da aba "Uso" do Monitor ACO e do Monitor CRC (03/12/2026). Os números vêm das planilhas de uso
-   dos dois (o doGet do criar_form_logs.gs manda em `uso`), sem a conta do SSW: a pessoa é o usuário do
+   Porte da aba "Uso" do Monitor ACO e do Monitor CRC (03/12/2026); a Armazenagem entrou em 10/12/2026.
+   Os números vêm das planilhas de uso de cada um (o doGet do criar_form_logs.gs manda em `uso`), sem a conta do SSW: a pessoa é o usuário do
    Windows, o mesmo dos logs. */
-const VERSAO_HUB = "1.1";               // sobe a cada publicação do hub
+const VERSAO_HUB = "1.2";               // sobe a cada publicação do hub
 let USO_BRUTO = null, USO_ERRO = "";      // null = o App da Web ainda não manda o uso
-const USO_CURTO = { "SIS-031": "ACO", "SIS-015": "CRC" };
+const USO_CURTO = { "SIS-031": "ACO", "SIS-015": "CRC", "SIS-005": "Armazenagem" };
 const USO_F = { dias: 30, pessoa: "", sis: "" };
 const USOV = (() => {
 const $=s=>document.querySelector(s);
@@ -1408,18 +1408,21 @@ const hojeISO=()=>AGORA.getFullYear()+'-'+pad2(AGORA.getMonth()+1)+'-'+pad2(AGOR
 const USO={linhas:[],assin:''};
 let USO_DIAS_TODOS=false, USO_ORD={col:'minutos',dir:-1}, USO_ULT_PESSOA='';
 const USO_ACOES=[['entregas','Extrações de entregas','SIS-031'],['coletas','Extrações de coletas','SIS-031'],['r102','Refresh 102','SIS-015'],
-  ['preag','Consultas de pré-agendados','SIS-015'],['emails','E-mails abertos'],['excels','Excel baixados'],['outras','Outras ações'],['aberturas','Aberturas do Monitor']];
+  ['preag','Consultas de pré-agendados','SIS-015'],['aplicar','Aplicar (download do SSW)','SIS-005'],['analises','Decisões de análise','SIS-005'],
+  ['registros','Registros de cobrança','SIS-005'],['emissoes','Emissões na 199','SIS-005'],
+  ['emails','E-mails abertos'],['excels','Excel baixados'],['outras','Outras ações'],['aberturas','Aberturas']];
 const USO_CAL_LIM=[15,60,120,240];   // min/dia: 1–15 · 16–60 · 61–120 · 121–240 · 240+  (os 5 degraus da rampa)
-const usoExtr=r=>r.entregas+r.coletas+r.r102+r.preag;
+const usoExtr=r=>r.entregas+r.coletas+r.r102+r.preag+r.aplicar;
 const usoSomaExtr=rs=>rs.reduce((a,r)=>a+usoExtr(r),0);
 function usoExtrTexto(rows){
   const s=k=>rows.reduce((a,r)=>a+r[k],0);
   if(USO_F.sis==='SIS-031')return `${usoN(s('entregas'))} entregas · ${usoN(s('coletas'))} coletas`;
   if(USO_F.sis==='SIS-015')return `${usoN(s('r102'))} Refresh 102 · ${usoN(s('preag'))} pré-agendados`;
-  return `${usoN(s('entregas')+s('coletas'))} do ACO · ${usoN(s('r102')+s('preag'))} do CRC`;
+  if(USO_F.sis==='SIS-005')return `${usoN(s('aplicar'))} Aplicar (download do SSW)`;
+  return `${usoN(s('entregas')+s('coletas'))} do ACO · ${usoN(s('r102')+s('preag'))} do CRC · ${usoN(s('aplicar'))} da Armazenagem`;
 }
 // "usou" = ação de PESSOA no dia (a atualização automática do vigia não conta)
-function usoAtivo(r){ return r.minutos>0||r.aberturas>0||usoExtr(r)>0||r.emails>0||r.excels>0||r.outras>0; }
+function usoAtivo(r){ return r.minutos>0||r.aberturas>0||usoExtr(r)>0||r.emails>0||r.excels>0||r.outras>0||r.analises>0||r.registros>0||r.emissoes>0; }
 function usoNormaliza(lista){
   const n=v=>{ const x=Number(String(v==null?'':v).replace(',','.')); return isFinite(x)?x:0; };
   const t=v=>String(v==null?'':v).trim();
@@ -1431,7 +1434,8 @@ function usoNormaliza(lista){
     return {sistema:t(l.sistema),data:d(l.data),nome:win||(pc?pc+' (sem usuário)':'(sem identificação)'),chave:win||('?'+pc.toLowerCase()),pc,
       versao:t(l.versao).replace(/^v:/,''),primeiro:d(l.primeiro_uso),ini:hm(l.hora_inicio),fim:hm(l.hora_fim),minutos:n(l.minutos_ativos),
       aberturas:n(l.aberturas),entregas:n(l.extracoes_entregas),coletas:n(l.extracoes_coletas),r102:n(l.extracoes_102),preag:n(l.consultas_preag),
-      emails:n(l.emails),excels:n(l.excels),outras:n(l.outras_acoes),auto:n(l.atualizacoes_automaticas)};
+      emails:n(l.emails),excels:n(l.excels),outras:n(l.outras_acoes),auto:n(l.atualizacoes_automaticas),
+      aplicar:n(l.aplicar_ssw),analises:n(l.analises),registros:n(l.registros_cobranca),emissoes:n(l.emissoes_199)};
   }).filter(r=>r.data&&USO_CURTO[r.sistema]);
 }
 function todasLinhas(){ return usoNormaliza(USO_BRUTO).filter(r=>MOSTRA_MANUT||!MAQUINAS_FORA.has(r.pc)); }
@@ -1556,7 +1560,7 @@ function usoKpis(rows,prev,jan){
   const serie=usoSerie(rows,jan);
   // num = o valor (para CONTAR até ele), fmt = como escrever; null = sem valor ("—")
   const T=[{hero:true,l:'Minutos ativos',num:min,fmt:usoFmtMin,d:delta(min,prev?soma(prev,'minutos'):0),spark:serie.map(s=>s.v),
-    s:'tempo com o Monitor à vista e alguém mexendo nele'}];
+    s:'tempo com o sistema à vista e alguém mexendo nele'}];
   if(USO_F.pessoa){
     T.push({l:'Dias de uso',num:pDia.size,fmt:usoN,s:`de ${usoN(nd)} dias no período`,d:delta(pDia.size,pDiaAnt)});
     T.push({l:'Média por dia de uso',num:pDia.size?min/pDia.size:null,fmt:usoFmtMin,s:'nos dias em que usou'});
@@ -1566,7 +1570,9 @@ function usoKpis(rows,prev,jan){
     T.push({l:'Dias de uso',num:pDia.size,fmt:usoN,s:`de ${usoN(nd)} dias no período`,d:delta(pDia.size,pDiaAnt)});
   }
   T.push({l:USO_F.sis==='SIS-031'?'Extrações':'Consultas ao SSW',num:ext,fmt:usoN,s:usoExtrTexto(rows),d:delta(ext,prev?usoSomaExtr(prev):0),spark:serie.map(s=>s.extr)});
-  T.push({l:'E-mails abertos',num:soma(rows,'emails'),fmt:usoN,d:delta(soma(rows,'emails'),prev?soma(prev,'emails'):0),spark:serie.map(s=>s.emails)});
+  if(USO_F.sis==='SIS-005')   // a Armazenagem não manda e-mail: o lugar é dos registros de cobrança
+    T.push({l:'Registros de cobrança',num:soma(rows,'registros'),fmt:usoN,d:delta(soma(rows,'registros'),prev?soma(prev,'registros'):0)});
+  else T.push({l:'E-mails abertos',num:soma(rows,'emails'),fmt:usoN,d:delta(soma(rows,'emails'),prev?soma(prev,'emails'):0),spark:serie.map(s=>s.emails)});
   T.push({l:'Excel baixados',num:soma(rows,'excels'),fmt:usoN,d:delta(soma(rows,'excels'),prev?soma(prev,'excels'):0),spark:serie.map(s=>s.excels)});
   const ant=USO_ANT.kpi, novo={};
   T.forEach((k,i)=>{
@@ -1709,7 +1715,7 @@ function usoColunas(el,serie,med){
 // fica, as outras esmaecem, e a dica repete o valor.
 function usoAcoes(rows){
   const el=$('#usoAcoes'); el.textContent='';
-  const tot=USO_ACOES.filter(a=>!a[2]||!USO_F.sis||a[2]===USO_F.sis).map(([k,l])=>({l,v:rows.reduce((a,r)=>a+(r[k]||0),0)})).sort((a,b)=>b.v-a.v);
+  const tot=USO_ACOES.filter(a=>(!a[2]||!USO_F.sis||a[2]===USO_F.sis)&&!(a[0]==='emails'&&USO_F.sis==='SIS-005')).map(([k,l])=>({l,v:rows.reduce((a,r)=>a+(r[k]||0),0)})).sort((a,b)=>b.v-a.v);
   const mx=Math.max(1,...tot.map(t=>t.v)), soma=tot.reduce((a,t)=>a+t.v,0), ant=USO_ANT.acao;
   if(!tot.some(t=>t.v)){ const v=document.createElement('div'); v.className='uso-vazio'; v.textContent='Nenhuma ação registrada no período.'; el.appendChild(v); USO_ANT.acao={}; }
   else{ const box=document.createElement('div'); box.className='uso-acoes'; const anima=USO_MOV&&USO_ANIMA, linhas=[];
@@ -1737,8 +1743,9 @@ function usoAcoes(rows){
     }
     const novo={}; tot.forEach((t,pos)=>{ novo[t.l]={pos,pct:t.v/mx*100}; }); USO_ANT.acao=novo; }
   const auto=rows.reduce((a,r)=>a+(r.auto||0),0);
+  if(USO_F.sis!=='SIS-005'){   // a Armazenagem não tem vigia
   const nota=document.createElement('div'); nota.className='uso-nota';
-  nota.textContent=`Atualizações automáticas (vigia): ${usoN(auto)} — rodam sozinhas e não contam como uso.`; el.appendChild(nota);
+  nota.textContent=`Atualizações automáticas (vigia): ${usoN(auto)} — rodam sozinhas e não contam como uso.`; el.appendChild(nota); }
 }
 function usoCabecalho(t,cols,ordenavel){
   const th=document.createElement('thead'), tr=document.createElement('tr');
@@ -1765,14 +1772,14 @@ function usoTabelaPessoas(todas,rows){
   rows.forEach(r=>{ const p=P[r.chave]; if(!p)return; if(usoAtivo(r))p.dias.add(r.data);
     p.minutos+=r.minutos; p.extr+=usoExtr(r); p.emails+=r.emails; p.excels+=r.excels; });
   const lista=Object.values(P).map(p=>{ const ids=Object.keys(p.vers).sort().reverse();
-    return Object.assign(p,{ndias:p.dias.size,mon:ids.map(i=>USO_CURTO[i]).join(' e '),versao:ids.map(i=>(ids.length>1?USO_CURTO[i]+' ':'')+(p.vers[i].v||'—')).join(' · ')}); });
+    return Object.assign(p,{ndias:p.dias.size,mon:ids.map(i=>USO_CURTO[i]).join(', ').replace(/, ([^,]*)$/,' e $1'),versao:ids.map(i=>(ids.length>1?USO_CURTO[i]+' ':'')+(p.vers[i].v||'—')).join(' · ')}); });
   const k=USO_ORD.col, dir=USO_ORD.dir;
   lista.sort((a,b)=>{ if(!a.ndias!==!b.ndias)return a.ndias?-1:1;
     const x=a[k],y=b[k]; return (typeof x==='number'?(x-y):String(x).localeCompare(String(y),'pt-BR'))*dir||a.nome.localeCompare(b.nome,'pt-BR'); });
   const t=$('#usoTab'); t.textContent='';
   const cols=[['nome','Colaborador',0],['ndias','Dias de uso',1],['minutos','Minutos ativos',1],['extr',USO_F.sis==='SIS-031'?'Extrações':'Consultas SSW',1],
-    ['emails','E-mails',1],['excels','Excel',1],['ult','Último uso',0],['desde','Usa desde',0],['versao','Versão',0]];
-  if(!USO_F.sis)cols.splice(1,0,['mon','Monitor',0]);
+    ...(USO_F.sis==='SIS-005'?[]:[['emails','E-mails',1]]),['excels','Excel',1],['ult','Último uso',0],['desde','Usa desde',0],['versao','Versão',0]];
+  if(!USO_F.sis)cols.splice(1,0,['mon','Sistema',0]);
   usoCabecalho(t,cols,true);
   const mx=Math.max(1,...lista.map(p=>p.minutos)), bd=document.createElement('tbody');
   if(!lista.length){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length; td.className='uso-vazio';
@@ -1787,7 +1794,7 @@ function usoTabelaPessoas(todas,rows){
     td(usoN(p.ndias),1);
     const cm=td(usoFmtMin(p.minutos),1); const mt=document.createElement('span'); mt.className='uso-meter'; mt.setAttribute('aria-hidden','true');
     const fi=document.createElement('i'); fi.style.width=(p.minutos/mx*100)+'%'; mt.appendChild(fi); cm.appendChild(mt);
-    td(usoN(p.extr),1); td(usoN(p.emails),1); td(usoN(p.excels),1);
+    td(usoN(p.extr),1); if(USO_F.sis!=='SIS-005')td(usoN(p.emails),1); td(usoN(p.excels),1);
     td(p.ult?usoBR(p.ult):'—'); td(p.desde?usoBR(p.desde):'—'); td(p.versao||'—');
     const abre=()=>{ location.hash='#uso/'+encodeURIComponent(p.chave); };
     tr.onclick=abre; tr.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abre(); } };
@@ -1801,16 +1808,18 @@ function usoTabelaDias(rows){
   $('#usoTabCap').textContent='Um dia por linha (somando os computadores, se usou mais de um)';
   const D={};
   rows.forEach(r=>{ const c=r.data+(USO_F.sis?'':'|'+r.sistema);
-    const o=D[c]||(D[c]={data:r.data,sis:r.sistema,ini:'',fim:'',minutos:0,entregas:0,coletas:0,r102:0,preag:0,extr:0,emails:0,excels:0,outras:0,ativo:false,versao:'',pcs:new Set()});
+    const o=D[c]||(D[c]={data:r.data,sis:r.sistema,ini:'',fim:'',minutos:0,entregas:0,coletas:0,r102:0,preag:0,aplicar:0,analises:0,registros:0,emissoes:0,
+      extr:0,emails:0,excels:0,outras:0,ativo:false,versao:'',pcs:new Set()});
     if(r.ini&&(!o.ini||r.ini<o.ini))o.ini=r.ini; if(r.fim&&r.fim>o.fim)o.fim=r.fim;
-    ['minutos','entregas','coletas','r102','preag','emails','excels','outras'].forEach(k=>{ o[k]+=r[k]; }); o.extr+=usoExtr(r);
+    ['minutos','entregas','coletas','r102','preag','aplicar','analises','registros','emissoes','emails','excels','outras'].forEach(k=>{ o[k]+=r[k]; }); o.extr+=usoExtr(r);
     o.ativo=o.ativo||usoAtivo(r); o.versao=r.versao||o.versao; if(r.pc)o.pcs.add(r.pc); });
   const lista=Object.values(D).filter(o=>o.ativo).sort((a,b)=>b.data.localeCompare(a.data)||a.sis.localeCompare(b.sis));
   const t=$('#usoTab'); t.textContent='';
-  const meio=USO_F.sis==='SIS-031'?[['entregas','Entregas'],['coletas','Coletas']]:USO_F.sis==='SIS-015'?[['r102','Refresh 102'],['preag','Pré-agendados']]:[['extr','Consultas SSW']];
+  const meio=USO_F.sis==='SIS-031'?[['entregas','Entregas'],['coletas','Coletas']]:USO_F.sis==='SIS-015'?[['r102','Refresh 102'],['preag','Pré-agendados']]
+    :USO_F.sis==='SIS-005'?[['aplicar','Aplicar'],['analises','Análises'],['registros','Registros'],['emissoes','Emissões 199']]:[['extr','Consultas SSW']];
   const cols=[['data','Dia',0],['hor','Início–fim',0],['minutos','Minutos ativos',1],...meio.map(([k,l])=>[k,l,1]),
-    ['emails','E-mails',1],['excels','Excel',1],['outras','Outras',1],['versao','Versão',0],['pc','Computador',0]];
-  if(!USO_F.sis)cols.splice(1,0,['mon','Monitor',0]);
+    ...(USO_F.sis==='SIS-005'?[]:[['emails','E-mails',1]]),['excels','Excel',1],['outras','Outras',1],['versao','Versão',0],['pc','Computador',0]];
+  if(!USO_F.sis)cols.splice(1,0,['mon','Sistema',0]);
   usoCabecalho(t,cols,false);
   const bd=document.createElement('tbody');
   if(!lista.length){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length; td.className='uso-vazio';
@@ -1818,7 +1827,7 @@ function usoTabelaDias(rows){
   const mostra=USO_DIAS_TODOS?lista:lista.slice(0,location.hash.startsWith('#u/')?10:31);
   mostra.forEach(o=>{ const tr=document.createElement('tr');
     [[usoDiaSem(o.data)+' '+usoBR(o.data)],...(USO_F.sis?[]:[[USO_CURTO[o.sis]]]),[o.ini?(o.ini+' – '+o.fim):'—'],[usoFmtMin(o.minutos),1],...meio.map(([k])=>[usoN(o[k]),1]),
-     [usoN(o.emails),1],[usoN(o.excels),1],[usoN(o.outras),1],[o.versao||'—'],[[...o.pcs].join(', ')||'—']]
+     ...(USO_F.sis==='SIS-005'?[]:[[usoN(o.emails),1]]),[usoN(o.excels),1],[usoN(o.outras),1],[o.versao||'—'],[[...o.pcs].join(', ')||'—']]
       .forEach(([x,num])=>{ const td=document.createElement('td'); if(num)td.className='num'; td.textContent=x; tr.appendChild(td); });
     bd.appendChild(tr); });
   if(mostra.length<lista.length){ const tr=document.createElement('tr'), td=document.createElement('td'); td.colSpan=cols.length;
@@ -1838,7 +1847,7 @@ function usoPessoaCard(dela,rows,jan){
     if(r.pc)pcs.add(r.pc); if(r.win)wins.add(r.win); });
   const f=$('#usoFatos'); f.textContent='';
   const fato=(rot,val)=>{ const s=document.createElement('span'); s.appendChild(document.createTextNode(rot+' ')); const b=document.createElement('b'); b.textContent=val; s.appendChild(b); f.appendChild(s); };
-  fato(USO_F.sis?'Usa o Monitor desde':'Usa os monitores desde',desde?usoBR(desde):'—');
+  fato(USO_F.sis?'Usa '+(((SISTEMAS.find(x=>x.id===USO_F.sis)||{}).art==='a')?'a ':'o ')+nomeDe(USO_F.sis)+' desde':'Usa os sistemas desde',desde?usoBR(desde):'—');
   if(ult){ const h=usoDifDias(ult,hojeISO()); fato('Último uso',usoBR(ult)+(h===0?' (hoje)':h===1?' (ontem)':` (há ${h} dias)`)); }
   else fato('Último uso','nenhum registrado');
   fato(pcs.size>1?'Computadores':'Computador',[...pcs].join(', ')||'—');
@@ -1862,7 +1871,7 @@ function usoCalendario(el,rows,jan){
   const por={};
   rows.forEach(r=>{ const o=por[r.data]||(por[r.data]={min:0,ativo:false,ini:'',fim:'',acoes:0});
     o.min+=r.minutos; o.ativo=o.ativo||usoAtivo(r); if(r.ini&&(!o.ini||r.ini<o.ini))o.ini=r.ini; if(r.fim&&r.fim>o.fim)o.fim=r.fim;
-    o.acoes+=usoExtr(r)+r.emails+r.excels+r.outras; });
+    o.acoes+=usoExtr(r)+r.emails+r.excels+r.outras+r.analises+r.registros+r.emissoes; });
   let ini=jan.ini; const lim=usoAddDias(jan.fim,-370); if(ini<lim)ini=lim;
   const hoje=hojeISO(), meses=[];
   for(let y=+ini.slice(0,4),m=+ini.slice(5,7); y<+jan.fim.slice(0,4)||(y===+jan.fim.slice(0,4)&&m<=+jan.fim.slice(5,7)); ){
@@ -1925,7 +1934,7 @@ function segmentos(comPessoa){
 function dela(chave){
   if(!USO_BRUTO)return corpo();
   if(!todasLinhas().some(r=>r.chave===chave))
-    return `<p class="vazio" style="margin-bottom:24px">Sem registro de uso desta pessoa: só o Monitor ACO e o Monitor CRC registram uso.</p>`;
+    return `<p class="vazio" style="margin-bottom:24px">Sem registro de uso desta pessoa: só o Monitor ACO, o Monitor CRC e a Armazenagem registram uso.</p>`;
   return `<section class="u-uso uso-view" aria-labelledby="uUsoT">
     <div class="u-cab"><div><h2 id="uUsoT">Uso</h2><div class="uso-sub" id="usoSub"></div></div><div class="uso-filtros">${segmentos(false)}</div></div>
     ${corpo()}</section>`;
@@ -1934,7 +1943,7 @@ function hero(){
   const p=USO_F.pessoa, nome=p&&p.startsWith('?')?p.slice(1).toUpperCase():p;
   return `<section class="hero uso-hero uso-view" aria-labelledby="husoT">
     <p class="rot">${p?'Uso de uma pessoa':'Quem usa, em que dias e quanto'}</p>
-    <h1 class="det-nome" id="husoT">${p?esc(nome):(USO_F.sis?'Uso do '+esc(nomeDe(USO_F.sis)):'Uso dos monitores')}</h1>
+    <h1 class="det-nome" id="husoT">${p?esc(nome):(USO_F.sis?'Uso '+(((SISTEMAS.find(x=>x.id===USO_F.sis)||{}).art==='a')?'da ':'do ')+esc(nomeDe(USO_F.sis)):'Uso dos sistemas')}</h1>
     <div class="uso-sub" id="usoSub"></div>
     ${p&&!p.startsWith('?')?`<p class="uso-acoes-pessoa"><a href="#u/${encodeURIComponent(p)}">Ver as movimentações nos logs ${lu('dir',14)}</a></p>`:''}
     ${USO_BRUTO?`<div class="uso-filtros">${segmentos(true)}</div>`:''}
@@ -1997,8 +2006,8 @@ return { hero, corpo, liga, dela };
 function gerarUso() {
   const r = rng(20261203), out = [], iso = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const hm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-  for (const id of ["SIS-031", "SIS-015"]) {
-    const s = SISTEMAS.find((x) => x.id === id), aco = id === "SIS-031";
+  for (const id of ["SIS-031", "SIS-015", "SIS-005"]) {
+    const s = SISTEMAS.find((x) => x.id === id), aco = id === "SIS-031", arm = id === "SIS-005";
     s.maquinas.slice(0, 8).forEach((m, i) => {
       const u = USUARIOS[(i + s.id.length) % USUARIOS.length], gosto = .35 + r() * .6, parou = u === "bruno.teste" ? 45 : 0;
       for (let dd = 75; dd >= 0; dd--) {
@@ -2008,8 +2017,10 @@ function gerarUso() {
         out.push({ sistema: id, data: iso(d), usuario_windows: u, computador: m[0], versao: m[1], primeiro_uso: iso(new Date(AGORA.getFullYear(), AGORA.getMonth(), AGORA.getDate() - 75)),
           hora_inicio: hm(ini), hora_fim: hm(Math.min(1439, ini + min + 90)), minutos_ativos: min, aberturas: 1 + Math.floor(r() * 2),
           extracoes_entregas: aco ? Math.floor(r() * min / 25) : 0, extracoes_coletas: aco ? Math.floor(r() * min / 50) : 0,
-          extracoes_102: aco ? 0 : Math.floor(r() * min / 30), consultas_preag: aco ? 0 : Math.floor(r() * min / 60),
-          emails: Math.floor(r() * min / 18), excels: Math.floor(r() * min / 60), outras_acoes: Math.floor(r() * 4), atualizacoes_automaticas: Math.floor(r() * 5) });
+          extracoes_102: aco || arm ? 0 : Math.floor(r() * min / 30), consultas_preag: aco || arm ? 0 : Math.floor(r() * min / 60),
+          aplicar_ssw: arm ? Math.floor(r() * 2) : 0, analises: arm ? Math.floor(r() * min / 6) : 0,
+          registros_cobranca: arm ? Math.floor(r() * 2) : 0, emissoes_199: arm ? Math.floor(r() * 2) : 0,
+          emails: arm ? 0 : Math.floor(r() * min / 18), excels: Math.floor(r() * min / 60), outras_acoes: Math.floor(r() * 4), atualizacoes_automaticas: arm ? 0 : Math.floor(r() * 5) });
       }
     });
   }
