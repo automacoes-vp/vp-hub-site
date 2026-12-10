@@ -58,7 +58,7 @@ async function le(request) {
     }
     if (grava) return j.ok ? responde(200, { ok: true, conclusoes: j.conclusoes || {} }) : responde(502, { erro: "o App da Web não gravou" });
     return responde(200, { geradoEm: j.geradoEm, eventos: j.eventos || [], uso: j.uso || null, usoErro: j.usoErro || "",
-      conclusoes: j.conclusoes || {}, concluintes: j.concluintes || [] });
+      conclusoes: j.conclusoes || {}, concluintes: j.concluintes || [], anexos: j.anexos || {} });
   } catch {
     // sem repassar a mensagem original: ela pode trazer a URL com a chave
     return responde(502, { erro: "não consegui falar com o App da Web" });

@@ -607,6 +607,13 @@ table.mov td.oq{min-width:220px;overflow-wrap:anywhere}
 .ch-cab .rot{margin-left:auto}
 .ch-fala{margin:10px 0 0;font-size:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .ch-onde{margin:4px 0 0;font-size:13px;opacity:.65}
+/* anexos do "Relatar problema" (10/12/2026): links para o arquivo no Drive */
+.anexos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.anexos a{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:5px 11px;border:1px solid currentColor;border-radius:999px;
+  text-decoration:none;color:inherit;opacity:.85;max-width:100%}
+.anexos a:hover,.anexos a:focus-visible{opacity:1;text-decoration:underline}
+.anexos a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.anexos small{opacity:.65}
 .ch .concl{margin-top:12px}
 .ch-feito .ch-fala{opacity:.65}
 .aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;width:max-content;max-width:calc(100vw - 32px);padding:12px 18px;border-radius:14px;background:#111;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -841,7 +848,9 @@ function gerar() {
     ev.push(evento(s31, s31.maquinas[1], new Date(AGORA - 50 * MIN), "relato", "atencao", "A extração das coletas terminou mas o card de reversas ficou vazio, e ontem tinha várias.",
       "A extração das coletas terminou mas o card de reversas ficou vazio, e ontem tinha várias.\n— tela Coletas · polo MCZ", "ssw", "ana.teste"));
     ev.push(evento(s15, s15.maquinas[0], new Date(AGORA - 2.2 * H), "relato", "atencao", "Cliquei em Entrar no SSW e a janela não abriu.",
-      "Cliquei em Entrar no SSW e a janela não abriu.\n— tela Monitor", "nav", "carlos.teste"));
+      "Cliquei em Entrar no SSW e a janela não abriu.\n— tela Monitor · 2 anexos", "nav", "carlos.teste"));
+    ev.at(-1).anexos = [{ nome: "print da tela.png", tamanho: 184320, link: "https://drive.google.com/file/d/exemplo1/view" },
+      { nome: "relatorio_102.xlsx", tamanho: 1572864, link: "https://drive.google.com/file/d/exemplo2/view" }];
     // falhas que a própria máquina resolve logo depois (bloco "Resolvidos sozinhos")
     for (const [sis, k, h, volta, u] of [[s15, 1, 5, 8, "bia.teste"], [s15, 2, 3.5, 14, "davi.teste"], [s31, 2, 4, 6, "lia.teste"]]) {
       ev.push(evento(sis, sis.maquinas[k], new Date(AGORA - h * H), "aviso", "atencao", "A sessão do SSW venceu", "a sessão guardada não vale mais", "login", u));
@@ -891,7 +900,7 @@ async function carregar() {
     // uma linha com repeticoes = N conta como N ocorrências (o vp_log junta as repetições de 10 min)
     const out = [];
     for (const e of (j.eventos || [])) {
-      const ev = { ...e, quando: new Date(e.quando), cat: e.categoria || e.cat || "" };
+      const ev = { ...e, quando: new Date(e.quando), cat: e.categoria || e.cat || "", anexos: (j.anexos || {})[e.id_evento] || null };
       if (isNaN(ev.quando) || ev.quando > new Date(+AGORA + 5 * MIN)) continue;
       const rep = Math.min(500, Math.max(1, parseInt(e.repeticoes, 10) || 1));
       for (let i = 0; i < rep; i++) out.push(ev);
@@ -1889,7 +1898,7 @@ function telaUsuario(chave) {
     const marca = problema(e) && !sozinho(e) ? G(e.tipo === "erro" ? "ruim" : "at") : `<i class="ponto"></i>`;
     linhas += `<tr><td class="mono nw">${hh(e.quando)}</td>
       <td class="m-oc"><div class="oc">${marca}<div>${problema(e) ? `<span class="sr">${rotTipo(e)}</span>` : ""}${esc(e.titulo)}${e.tipo === "relato" ? TAG_USU : ""}${sozinho(e) ? `<span class="tag-usu tag-auto">${AUTO.get(e) == null ? "passageiro do SSW" : "resolvido sozinho em " + emQuanto(AUTO.get(e))}</span>` : ""}${vezes > 1 ? ` <span class="tx2">· ${vezes}×</span>` : ""}
-        ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}${ctrlRelato(idsRelato([e]))}</div></div></td>
+        ${e.detalhe ? `<details><summary>${e.tipo === "relato" ? "O que a pessoa escreveu" : "Detalhe"}</summary><pre>${esc(e.detalhe)}</pre></details>` : ""}${listaAnexos(e)}${ctrlRelato(idsRelato([e]))}</div></div></td>
       <td><a href="#${esc(e.sistema)}">${esc(nomeDe(e.sistema))}</a></td><td class="mono tx2">${esc(e.maquina)}</td><td class="mono">${esc(e.versao)}</td></tr>`;
   }
   const corpo = `<h2 class="u-tit" id="uLogsT">Logs</h2><div class="u-num">
@@ -1914,6 +1923,16 @@ function telaUsuario(chave) {
    só aqui (o hub lê 30 dias) */
 let CH_F = "abertos", AVISO_T = 0;
 const CH_TIPOS = [["abertos", "Abertos", (e) => !feito(e)], ["concluidos", "Concluídos", feito], ["todos", "Todos", () => true]];
+/* anexos do chamado: só link do Drive (o endereço vem da planilha; outro domínio não vira link) */
+function tamanhoArq(b) { return b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+function listaAnexos(e) {
+  const a = Array.isArray(e && e.anexos) ? e.anexos : [];
+  if (!a.length) return "";
+  const ok = (u) => /^https:\/\/(drive|docs)\.google\.com\//.test(String(u || ""));
+  return `<ul class="anexos" aria-label="Anexos">${a.map((x) => ok(x.link)
+    ? `<li><a href="${esc(x.link)}" target="_blank" rel="noopener noreferrer" title="Abrir ${esc(x.nome)} no Google Drive">📎 <span>${esc(x.nome)}</span>${x.tamanho ? ` <small>${tamanhoArq(x.tamanho)}</small>` : ""}</a></li>`
+    : `<li>📎 ${esc(x.nome)}</li>`).join("")}</ul>`;
+}
 function chamados() {
   const m = new Map();
   for (const e of EVENTOS) if (e.tipo === "relato" && e.id_evento) m.set(e.id_evento, e);
@@ -1927,7 +1946,7 @@ function telaChamados() {
     const texto = String(e.detalhe || e.titulo), corte = texto.lastIndexOf("\n— ");
     const fala = corte < 0 ? texto : texto.slice(0, corte), onde = corte < 0 ? "" : texto.slice(corte + 3);
     return `<li class="ch${feito(e) ? " ch-feito" : ""}"><div class="ch-cab"><a href="#${esc(e.sistema)}"><b>${esc(nomeDe(e.sistema))}</b></a><span>${quem(e.usuario, e.maquina)} · <span class="mono">${esc(e.versao)}</span></span><span class="rot">${feito(e) ? "Concluído" : "Aberto"} · enviado ${rel(e.quando)}</span></div>
-      <p class="ch-fala">${esc(fala)}</p>${onde ? `<p class="ch-onde">${esc(onde)}</p>` : ""}${ctrlRelato([e.id_evento])}</li>`;
+      <p class="ch-fala">${esc(fala)}</p>${onde ? `<p class="ch-onde">${esc(onde)}</p>` : ""}${listaAnexos(e)}${ctrlRelato([e.id_evento])}</li>`;
   };
   const corpo = `<section class="bloco" aria-labelledby="tch"><div class="bloco-cab"><h2 id="tch">Chamados</h2>
       <div class="seg" role="group" aria-label="Situação dos chamados">${CH_TIPOS.map(([k, r, f]) => `<button type="button" data-ch="${k}" aria-pressed="${k === filtro[0]}">${r} (${todos.filter(f).length})</button>`).join("")}</div></div>
@@ -2193,7 +2212,7 @@ function detalhe(s) {
         const ult = g.ev[g.ev.length - 1], pri = g.ev[0];
         const rl = ult.tipo === "relato", ids = idsRelato(g.ev);
         return `<details><summary>${G(kG(g), 12)}<h3><span class="sr">${kG(g) === "ruim" ? "Erro: " : rotTipo(ult)}</span>${esc(g.t)}${rl ? TAG_USU : ""}</h3><span class="rot">${g.ev.length}× · desde ${curto(pri.quando)}<span class="seta"></span></span></summary>
-          <div class="corpo"><div><span class="rot">${rl ? "O que a pessoa escreveu" : "Detalhe técnico"}</span><pre>${esc(ult.detalhe || "(sem detalhe)")}</pre>
+          <div class="corpo"><div><span class="rot">${rl ? "O que a pessoa escreveu" : "Detalhe técnico"}</span><pre>${esc(ult.detalhe || "(sem detalhe)")}</pre>${rl ? listaAnexos(ult) : ""}
             <p class="tx2">${rl ? `${quem(ult.usuario, ult.maquina)} na ${esc(ult.versao)}` : listaMaq(g.maq)} · ${rl ? "enviado" : "última"} ${rel(ult.quando)}${CATS[ult.cat] ? " · " + esc(CATS[ult.cat]) : ""}</p>${ctrlRelato(ids)}</div>
             <div><span class="rot">O que fazer</span><p class="fz" style="margin-top:8px">${esc(fazerDe(s, g.t))}</p></div></div></details>`;
       }).join("")}</div>` : `<div class="grupos"><p class="vazio">Nenhum problema ${P.janela}.</p></div>`}
